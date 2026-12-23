@@ -24,7 +24,7 @@
           },
           "android": {
             "newArchEnabled": false,
-            "minSdkVersion": 19,
+            "minSdkVersion": 21,
             "targetSdkVersion": 28,
             "compileSdkVersion": 34,
             "enableProguardInReleaseBuilds": true,
