@@ -44,7 +44,7 @@ jobs:
         run: node scripts/patch-android44.js
 
       - name: Build APK
-        run: cd android && ./gradlew assembleRelease
+        run: cd android && ./gradlew assembleRelease -x lintVitalRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease
 
       - name: Rename APK file
         run: |

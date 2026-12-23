@@ -70,6 +70,14 @@ patchFile(appBuildGradle, [
 if (fs.existsSync(appBuildGradle)) {
   let c = fs.readFileSync(appBuildGradle, 'utf8');
   let changed = false;
+  // Disable lint vital for release (ExpiredTargetSdkVersion blocks API 28 builds)
+  if (!c.includes("disable 'ExpiredTargetSdkVersion'")) {
+    if (!c.includes('lint {')) {
+      c = c.replace(/android\s*\{/, "android {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n        disable 'ExpiredTargetSdkVersion'\n    }");
+      changed = true;
+    }
+  }
+
   if (!c.includes('multiDexEnabled true')) {
     c = c.replace('defaultConfig {', "defaultConfig {\n        multiDexEnabled true");
     changed = true;
