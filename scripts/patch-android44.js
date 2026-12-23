@@ -275,6 +275,45 @@ if (fs.existsSync(appBuildGradle)) {
     fs.writeFileSync(appBuildGradle, c, 'utf8');
     console.log('[patched] app/build.gradle dynamic overrideLibrary task');
   }
+  if (!c.includes('patchPrefabApi44')) {
+    const prefabHook = [
+      '',
+      '// patchPrefabApi44: lower Prefab abi.json API level so RN 0.74 prefab libs accept minSdk 19',
+      'def patchPrefabApi44 = {',
+      '  def cachesDir = new File(gradle.gradleUserHomeDir, "caches")',
+      '  if (!cachesDir.exists()) return 0',
+      '  def patchedCount = 0',
+      '  def transformDirs = cachesDir.listFiles()?.findAll { it.isDirectory() && it.name.startsWith("transforms-") } ?: []',
+      '  transformDirs.each { dir ->',
+      '    dir.eachFileRecurse { File f ->',
+      '      if (f.isFile() && f.name == "abi.json" && f.absolutePath.contains("prefab")) {',
+      '        try {',
+      '          def original = f.getText("UTF-8")',
+      '          def patched = original.replaceAll(/("api"\\s*:\\s*)(\\d+)/) { full, key, value ->',
+      '            return value.toInteger() > 19 ? key + "19" : full',
+      '          }',
+      '          if (patched != original) {',
+      '            f.setText(patched, "UTF-8")',
+      '            patchedCount++',
+      '          }',
+      '        } catch (Exception ignored) {}',
+      '      }',
+      '    }',
+      '  }',
+      '  println("[patchPrefabApi44] patched abi.json files: " + patchedCount)',
+      '  return patchedCount',
+      '}',
+      'tasks.configureEach { t ->',
+      '  if (t.name.startsWith("configureCMake") || t.name.startsWith("generateJsonModel")) {',
+      '    t.doFirst { patchPrefabApi44() }',
+      '  }',
+      '}',
+      ''
+    ].join('\n');
+    c += prefabHook;
+    fs.writeFileSync(appBuildGradle, c, 'utf8');
+    console.log('[patched] app/build.gradle prefab API downgrade hook');
+  }
 }
 
 console.log('Android 4.4 patch completed.');
