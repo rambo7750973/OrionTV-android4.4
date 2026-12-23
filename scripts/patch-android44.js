@@ -27,7 +27,7 @@ const rootBuildGradle = path.join(root, 'android', 'build.gradle');
 const gradleProps = path.join(root, 'android', 'gradle.properties');
 const manifest = path.join(root, 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
 
-// Root build.gradle: force min/target versions and override subprojects
+// Root build.gradle: force min/target versions
 patchFile(rootBuildGradle, [
   { from: /minSdkVersion\s*=\s*(Integer\.parseInt\([^\n]+\)|\d+)/g, to: 'minSdkVersion = 19' },
   { from: /targetSdkVersion\s*=\s*(Integer\.parseInt\([^\n]+\)|\d+)/g, to: 'targetSdkVersion = 28' },
@@ -36,23 +36,16 @@ patchFile(rootBuildGradle, [
 
 if (fs.existsSync(rootBuildGradle)) {
   let c = fs.readFileSync(rootBuildGradle, 'utf8');
-  if (!c.includes('subprojects {') && !c.includes('force-minsdk-19')) {
+  if (!c.includes('force-minsdk-19')) {
     c += `
 
 // force-minsdk-19
 subprojects { subproject ->
-  afterEvaluate {
-    if (subproject.hasProperty('android')) {
-      android {
-        defaultConfig {
-          minSdkVersion 19
-        }
-        compileOptions {
-          sourceCompatibility JavaVersion.VERSION_17
-          targetCompatibility JavaVersion.VERSION_17
-        }
-      }
-    }
+  subproject.plugins.withId("com.android.application") {
+    subproject.android.defaultConfig.minSdkVersion 19
+  }
+  subproject.plugins.withId("com.android.library") {
+    subproject.android.defaultConfig.minSdkVersion 19
   }
 }
 `;
@@ -85,8 +78,9 @@ if (fs.existsSync(appBuildGradle)) {
     c = c.replace('defaultConfig {', "defaultConfig {\n        vectorDrawables.useSupportLibrary = true");
     changed = true;
   }
-  if (!c.includes('dexOptions')) {
-    c = c.replace('android {', "android {\n    dexOptions {\n        jumboMode true\n        javaMaxHeapSize \"4g\"\n    }");
+  // remove obsolete dexOptions block if we added it
+  if (c.includes('dexOptions')) {
+    c = c.replace(/\s*dexOptions\s*\{[^}]*\}\s*/m, '\n    ');
     changed = true;
   }
   if (changed) {
@@ -138,6 +132,10 @@ if (fs.existsSync(manifest)) {
   }
   if (!c.includes('android:hardwareAccelerated="true"')) {
     c = c.replace('<application ', '<application android:hardwareAccelerated="true" ');
+  }
+  // ensure multidex name if needed
+  if (!c.includes('android:name="androidx.multidex.MultiDexApplication"') && !c.includes('android:name=".MainApplication"')) {
+    // leave as-is
   }
   if (c !== original) {
     fs.writeFileSync(manifest, c, 'utf8');
