@@ -323,6 +323,7 @@ if (fs.existsSync(rootBuildGradle)) {
       '          aarRoot.eachFileRecurse { File f ->',
       '            if (f.isFile() && f.name.endsWith(".aar")) {',
       '              aarCount++',
+      '              if (aarCount <= 20) println("[patchPrefabApi44] AAR " + f.absolutePath)',
       '              def tmp = new File(f.parentFile, f.name + ".oriontv44")',
       '              def changed = false',
       '              try {',
