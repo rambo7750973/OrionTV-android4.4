@@ -452,6 +452,8 @@ if (fs.existsSync(rootBuildGradle)) {
       '  if (version == null) return 0',
       '  def detached = rootProject.configurations.detachedConfiguration(',
       '      rootProject.dependencies.create("com.facebook.react:react-android:" + version))',
+      '  detached.attributes.attribute(',
+      '      org.gradle.api.attributes.Attribute.of("com.android.build.api.attributes.BuildTypeAttr", String), "release")',
       '  def patched = 0',
       '  detached.resolvedConfiguration.resolvedArtifacts.each { art ->',
       '    if (art.file != null && art.file.name.endsWith(".aar")) {',
