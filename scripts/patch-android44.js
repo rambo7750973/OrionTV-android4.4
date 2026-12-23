@@ -124,7 +124,7 @@ if (fs.existsSync(manifest)) {
     c = c.replace(
       '<uses-feature android:name="android.software.leanback" android:required="false"/>',
       `<uses-feature android:name="android.software.leanback" android:required="false"/>
-  <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="28" tools:overrideLibrary="com.facebook.react,com.facebook.hermes,com.facebook.soloader,com.facebook.debug,com.facebook.fbreact.specs,com.facebook.yoga,com.facebook.fresco,com.facebook.imagepipeline,com.facebook.imagepipeline.backends.okhttp3,com.facebook.imagepipeline.nativecode,com.facebook.drawee,com.facebook.drawee.backends.pipeline,com.facebook.common,com.facebook.datasource,com.facebook.memorytypes,com.facebook.imageformat,com.facebook.imageutils,com.facebook.nativeimagetranscoder,com.facebook.nativefilters,com.facebook.fresco.ui.common,com.facebook.fresco.vito,com.facebook.fresco.middleware,com.facebook.fresco.urimod,com.facebook.animated.gif,com.facebook.animated.webp,com.facebook.webp,com.facebook.animated.drawable,com.swmansion.reanimated,com.swmansion.gesturehandler,com.swmansion.rnscreens,com.th3rdwave.safeareacontext,org.reactnative.maskedview,com.reactnativecommunity.asyncstorage,com.reactnativecommunity.netinfo,com.oblador.vectoricons,com.horcrux.svg,com.reactnativecommunity.cookies,com.asterinet.react.tcpsocket,com.RNFetchBlob,com.vinzscam.reactnativefileviewer,com.brentvatne.exoplayer,com.brentvatne.react,com.reactnativecommunity.slider,expo.modules.av,expo.modules.core,expo.modules.constants,expo.modules.filesystem,expo.modules.font,expo.modules.keepawake,expo.modules.splashscreen,expo.modules.updates,expo.modules.video,expo,expo.modules,com.google.android.exoplayer2.ext.okhttp,com.google.android.exoplayer2,com.google.android.exoplayer2.core,com.google.android.exoplayer2.ui,com.google.android.exoplayer2.source.hls,com.google.android.exoplayer2.source.dash,com.google.android.exoplayer2.source.smoothstreaming,com.google.android.exoplayer2.database,com.google.android.exoplayer2.decoder,com.google.android.exoplayer2.extractor,com.google.android.exoplayer2.common,com.google.android.exoplayer2.datasource,androidx.media3.exoplayer,androidx.media3.common,androidx.media3.ui,androidx.media3.datasource,androidx.media3.exoplayer.hls,androidx.media3.exoplayer.dash,androidx.media3.exoplayer.smoothstreaming,com.facebook.imagepipeline.animated,com.facebook.imagepipeline.animated.impl,com.facebook.imagepipeline.animated.base,com.facebook.fresco.animation,com.facebook.fresco.animated.base,com.facebook.fresco.animated.giflite,com.facebook.fresco.animated.drawable,com.facebook.animated.base" />`
+  <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="28" tools:overrideLibrary="com.facebook.react,com.facebook.hermes,com.facebook.soloader,com.facebook.debug,com.facebook.fbreact.specs,com.facebook.yoga,com.facebook.fresco,com.facebook.imagepipeline,com.facebook.imagepipeline.backends.okhttp3,com.facebook.imagepipeline.nativecode,com.facebook.drawee,com.facebook.drawee.backends.pipeline,com.facebook.common,com.facebook.datasource,com.facebook.memorytypes,com.facebook.imageformat,com.facebook.imageutils,com.facebook.nativeimagetranscoder,com.facebook.nativefilters,com.facebook.fresco.ui.common,com.facebook.fresco.vito,com.facebook.fresco.middleware,com.facebook.fresco.urimod,com.facebook.animated.gif,com.facebook.animated.webp,com.facebook.webp,com.facebook.animated.drawable,com.swmansion.reanimated,com.swmansion.gesturehandler,com.swmansion.rnscreens,com.th3rdwave.safeareacontext,org.reactnative.maskedview,com.reactnativecommunity.asyncstorage,com.reactnativecommunity.netinfo,com.oblador.vectoricons,com.horcrux.svg,com.reactnativecommunity.cookies,com.asterinet.react.tcpsocket,com.RNFetchBlob,com.vinzscam.reactnativefileviewer,com.brentvatne.exoplayer,com.brentvatne.react,com.reactnativecommunity.slider,expo.modules.av,expo.modules.core,expo.modules.constants,expo.modules.filesystem,expo.modules.font,expo.modules.keepawake,expo.modules.splashscreen,expo.modules.updates,expo.modules.video,expo,expo.modules,com.google.android.exoplayer2.ext.okhttp,com.google.android.exoplayer2,com.google.android.exoplayer2.core,com.google.android.exoplayer2.ui,com.google.android.exoplayer2.source.hls,com.google.android.exoplayer2.source.dash,com.google.android.exoplayer2.source.smoothstreaming,com.google.android.exoplayer2.database,com.google.android.exoplayer2.decoder,com.google.android.exoplayer2.extractor,com.google.android.exoplayer2.common,com.google.android.exoplayer2.datasource,androidx.media3.exoplayer,androidx.media3.common,androidx.media3.ui,androidx.media3.datasource,androidx.media3.exoplayer.hls,androidx.media3.exoplayer.dash,androidx.media3.exoplayer.smoothstreaming,com.facebook.imagepipeline.animated,com.facebook.imagepipeline.animated.impl,com.facebook.imagepipeline.animated.base,com.facebook.fresco.animation,com.facebook.fresco.animated.base,com.facebook.fresco.animated.giflite,com.facebook.fresco.animated.drawable,com.facebook.animated.base,com.facebook.fresco.vito.options,com.facebook.fresco.vito.core,com.facebook.fresco.vito.provider,com.facebook.fresco.vito.source,com.facebook.fresco.vito.ktx,com.facebook.fresco.vito.renderer,com.facebook.fresco.vito.view" />`
     );
   }
   if (!c.includes('android:largeHeap="true"')) {
@@ -157,6 +157,64 @@ for (const name of ['MainApplication.kt', 'MainApplication.java']) {
   if (c !== o) {
     fs.writeFileSync(f, c, 'utf8');
     console.log(`[patched] ${f}`);
+  }
+}
+
+
+// Dynamically add tools:overrideLibrary for every library AAR so API 19 manifest merge succeeds
+if (fs.existsSync(appBuildGradle)) {
+  let c = fs.readFileSync(appBuildGradle, 'utf8');
+  if (!c.includes('patchManifestForAndroid44')) {
+    const gradleHook = [
+      '',
+      '// patchManifestForAndroid44: dynamically collect all AAR packages and override their minSdk',
+      'tasks.register("patchManifestForAndroid44") {',
+      '  doLast {',
+      '    def libs = new java.util.LinkedHashSet<String>()',
+      '    ["releaseRuntimeClasspath", "debugRuntimeClasspath"].each { cfgName ->',
+      '      def cfg = configurations.findByName(cfgName)',
+      '      if (cfg != null) {',
+      '        cfg.resolvedConfiguration.resolvedArtifacts.each { art ->',
+      '          if (art.extension == "aar") {',
+      '            try {',
+      '              def zip = new java.util.zip.ZipFile(art.file)',
+      '              def entry = zip.getEntry("AndroidManifest.xml")',
+      '              if (entry != null) {',
+      '                def text = zip.getInputStream(entry).getText("UTF-8")',
+      '                def m = (text =~ /package="([^"]+)"/)',
+      '                if (m.find()) libs.add(m.group(1))',
+      '              }',
+      '              zip.close()',
+      '            } catch (Exception ignored) {}',
+      '          }',
+      '        }',
+      '      }',
+      '    }',
+      '    def manifestFile = file("src/main/AndroidManifest.xml")',
+      '    def text = manifestFile.getText("UTF-8")',
+      '    def overrideAttr = \'tools:overrideLibrary="\' + libs.join(",") + \'"\'',
+      '    if (text.contains("tools:overrideLibrary=")) {',
+      '      def needle = \'tools:overrideLibrary="\'',
+      '      def start = text.indexOf(needle)',
+      '      def end = text.indexOf(\'\"\', start + needle.length())',
+      '      if (start >= 0 && end > start) {',
+      '        text = text.substring(0, start) + overrideAttr + text.substring(end + 1)',
+      '      }',
+      '    } else {',
+      '      text = text.replace("<uses-sdk ", "<uses-sdk " + overrideAttr + " ")',
+      '    }',
+      '    manifestFile.setText(text, "UTF-8")',
+      '    println("[patchManifestForAndroid44] overrideLibrary packages: " + libs.size())',
+      '  }',
+      '}',
+      'tasks.matching { it.name == "processReleaseMainManifest" || it.name == "processDebugMainManifest" }.configureEach {',
+      '  dependsOn "patchManifestForAndroid44"',
+      '}',
+      ''
+    ].join('\n');
+    c += gradleHook;
+    fs.writeFileSync(appBuildGradle, c, 'utf8');
+    console.log('[patched] app/build.gradle dynamic overrideLibrary task');
   }
 }
 
