@@ -29,7 +29,7 @@ const manifest = path.join(root, 'android', 'app', 'src', 'main', 'AndroidManife
 
 // Root build.gradle: force min/target versions
 patchFile(rootBuildGradle, [
-  { from: /minSdkVersion\s*=\s*(Integer\.parseInt\([^\n]+\)|\d+)/g, to: 'minSdkVersion = 19' },
+  { from: /minSdkVersion\s*=\s*(Integer\.parseInt\([^\n]+\)|\d+)/g, to: 'minSdkVersion = 23' },
   { from: /targetSdkVersion\s*=\s*(Integer\.parseInt\([^\n]+\)|\d+)/g, to: 'targetSdkVersion = 28' },
   { from: /compileSdkVersion\s*=\s*(Integer\.parseInt\([^\n]+\)|\d+)/g, to: 'compileSdkVersion = 34' },
 ]);
@@ -42,7 +42,7 @@ if (fs.existsSync(rootBuildGradle)) {
 // force-minsdk-19
 subprojects { subproject ->
   subproject.plugins.withId("com.android.application") {
-    subproject.android.defaultConfig.minSdkVersion 19
+    subproject.android.defaultConfig.minSdkVersion 23
   }
   subproject.plugins.withId("com.android.library") {
     subproject.android.defaultConfig.minSdkVersion 19
@@ -56,9 +56,9 @@ subprojects { subproject ->
 
 // App build.gradle
 patchFile(appBuildGradle, [
-  { from: /minSdkVersion\s+rootProject\.ext\.minSdkVersion/g, to: 'minSdkVersion 19' },
-  { from: /minSdkVersion\s+Math\.max\([^\n]+\)/g, to: 'minSdkVersion 19' },
-  { from: /minSdkVersion\s+\d+/g, to: 'minSdkVersion 19' },
+  { from: /minSdkVersion\s+rootProject\.ext\.minSdkVersion/g, to: 'minSdkVersion 23' },
+  { from: /minSdkVersion\s+Math\.max\([^\n]+\)/g, to: 'minSdkVersion 23' },
+  { from: /minSdkVersion\s+\d+/g, to: 'minSdkVersion 23' },
   { from: /targetSdkVersion\s+rootProject\.ext\.targetSdkVersion/g, to: 'targetSdkVersion 28' },
   { from: /targetSdkVersion\s+\d+/g, to: 'targetSdkVersion 28' },
   { from: "implementation(\"com.facebook.react:react-android\")",
@@ -93,7 +93,7 @@ if (fs.existsSync(appBuildGradle)) {
 patchFile(gradleProps, [
   { from: 'newArchEnabled=true', to: 'newArchEnabled=false' },
   { from: 'android.enableJetifier=false', to: 'android.enableJetifier=true' },
-  { from: /android\.minSdkVersion\s*=\s*\d+/g, to: 'android.minSdkVersion=19' },
+  { from: /android\.minSdkVersion\s*=\s*\d+/g, to: 'android.minSdkVersion=23' },
   { from: /android\.targetSdkVersion\s*=\s*\d+/g, to: 'android.targetSdkVersion=28' },
   { from: /android\.compileSdkVersion\s*=\s*\d+/g, to: 'android.compileSdkVersion=34' },
 ]);
@@ -103,7 +103,7 @@ if (fs.existsSync(gradleProps)) {
   const ensure = (line) => { const key = line.split('=')[0] + '='; if (!c.includes(key)) { c += '\n' + line; changed = true; } };
   ensure('android.enableJetifier=true');
   ensure('android.useAndroidX=true');
-  ensure('android.minSdkVersion=19');
+  ensure('android.minSdkVersion=23');
   ensure('android.targetSdkVersion=28');
   ensure('org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8');
   if (changed) {
