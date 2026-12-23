@@ -1,0 +1,73 @@
+﻿name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  direct_build:
+    name: Build Android APK (Android 4.4+)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+          cache: "yarn"
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Get version from package.json
+        id: package-version
+        run: echo "version=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
+
+      - name: Setup JDK
+        uses: actions/setup-java@v3
+        with:
+          distribution: "zulu"
+          java-version: "17"
+
+      - name: Prebuild TV App
+        run: yarn prebuild
+
+      - name: Patch Android project for Android 4.4 (API 19)
+        run: node scripts/patch-android44.js
+
+      - name: Build APK
+        run: cd android && ./gradlew assembleRelease
+
+      - name: Rename APK file
+        run: |
+          mkdir -p artifacts
+          cp android/app/build/outputs/apk/release/app-release.apk artifacts/orionTV-android4.4-v${{ steps.package-version.outputs.version }}.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: orionTV-android4.4-v${{ steps.package-version.outputs.version }}
+          path: artifacts/orionTV-android4.4-v${{ steps.package-version.outputs.version }}.apk
+
+      - name: Create Release and Upload APK
+        if: github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.package-version.outputs.version }}-android4.4
+          name: Release v${{ steps.package-version.outputs.version }} (Android 4.4+)
+          body: |
+            Automated release for version v${{ steps.package-version.outputs.version }}.
+            Target: Android 4.4+ (API 19+) TV boxes.
+          draft: false
+          prerelease: false
+          files: artifacts/orionTV-android4.4-v${{ steps.package-version.outputs.version }}.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
