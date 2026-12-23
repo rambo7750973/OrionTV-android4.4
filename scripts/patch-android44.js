@@ -275,6 +275,11 @@ if (fs.existsSync(appBuildGradle)) {
     fs.writeFileSync(appBuildGradle, c, 'utf8');
     console.log('[patched] app/build.gradle dynamic overrideLibrary task');
   }
+}
+
+// Root build.gradle: lower Prefab abi.json API level for all subprojects so RN 0.74 prefab libs accept minSdk 19
+if (fs.existsSync(rootBuildGradle)) {
+  let c = fs.readFileSync(rootBuildGradle, 'utf8');
   if (!c.includes('patchPrefabApi44')) {
     const prefabHook = [
       '',
@@ -283,8 +288,10 @@ if (fs.existsSync(appBuildGradle)) {
       '  def cachesDir = new File(gradle.gradleUserHomeDir, "caches")',
       '  if (!cachesDir.exists()) return 0',
       '  def patchedCount = 0',
-      '  def transformDirs = cachesDir.listFiles()?.findAll { it.isDirectory() && it.name.startsWith("transforms-") } ?: []',
-      '  transformDirs.each { dir ->',
+      '  def roots = (cachesDir.listFiles()?.findAll { it.isDirectory() && it.name.startsWith("transforms-") } ?: [])',
+      '  roots << new File(rootProject.projectDir, "build")',
+      '  roots.each { dir ->',
+      '    if (!dir.exists()) return',
       '    dir.eachFileRecurse { File f ->',
       '      if (f.isFile() && f.name == "abi.json" && f.absolutePath.contains("prefab")) {',
       '        try {',
@@ -295,6 +302,7 @@ if (fs.existsSync(appBuildGradle)) {
       '          if (patched != original) {',
       '            f.setText(patched, "UTF-8")',
       '            patchedCount++',
+      '            println("[patchPrefabApi44] " + f.absolutePath)',
       '          }',
       '        } catch (Exception ignored) {}',
       '      }',
@@ -303,16 +311,18 @@ if (fs.existsSync(appBuildGradle)) {
       '  println("[patchPrefabApi44] patched abi.json files: " + patchedCount)',
       '  return patchedCount',
       '}',
-      'tasks.configureEach { t ->',
-      '  if (t.name.startsWith("configureCMake") || t.name.startsWith("generateJsonModel")) {',
-      '    t.doFirst { patchPrefabApi44() }',
+      'allprojects { p ->',
+      '  p.tasks.configureEach { t ->',
+      '    if (t.name.startsWith("configureCMake") || t.name.startsWith("generateJsonModel")) {',
+      '      t.doFirst { patchPrefabApi44() }',
+      '    }',
       '  }',
       '}',
       ''
     ].join('\n');
     c += prefabHook;
-    fs.writeFileSync(appBuildGradle, c, 'utf8');
-    console.log('[patched] app/build.gradle prefab API downgrade hook');
+    fs.writeFileSync(rootBuildGradle, c, 'utf8');
+    console.log('[patched] root build.gradle prefab API downgrade hook');
   }
 }
 
