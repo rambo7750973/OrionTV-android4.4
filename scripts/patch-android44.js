@@ -26,41 +26,67 @@ const appBuildGradle = path.join(root, 'android', 'app', 'build.gradle');
 const rootBuildGradle = path.join(root, 'android', 'build.gradle');
 const gradleProps = path.join(root, 'android', 'gradle.properties');
 const manifest = path.join(root, 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
+const manifestTemplate = path.join(root, 'xml', 'AndroidManifest.xml');
 
 // Root build.gradle: force min/target versions
 patchFile(rootBuildGradle, [
-  { from: /minSdkVersion\s*=\s*(Integer\.parseInt\([^\n]+\)|\d+)/g, to: 'minSdkVersion = 23' },
+  { from: /minSdkVersion\s*=\s*(Integer\.parseInt\([^\n]+\)|\d+)/g, to: 'minSdkVersion = 19' },
   { from: /targetSdkVersion\s*=\s*(Integer\.parseInt\([^\n]+\)|\d+)/g, to: 'targetSdkVersion = 28' },
   { from: /compileSdkVersion\s*=\s*(Integer\.parseInt\([^\n]+\)|\d+)/g, to: 'compileSdkVersion = 34' },
 ]);
 
 if (fs.existsSync(rootBuildGradle)) {
   let c = fs.readFileSync(rootBuildGradle, 'utf8');
-  if (!c.includes('force-minsdk-19')) {
-    c += `
-
-// force-minsdk-19
+  // Upgrade any previous marker to ensure old generated projects are re-patched.
+  const marker = 'force-minsdk-19';
+  const block = `
+// ${marker}
+// NOTE: app minSdk is 19 for Android 4.4 (API 19) TV boxes.
+// RN 0.74 native code may require newer APIs at runtime on some features,
+// but lowering minSdk is required for installation on Android 4.4.
 subprojects { subproject ->
   subproject.plugins.withId("com.android.application") {
-    subproject.android.defaultConfig.minSdkVersion 23
+    subproject.android.defaultConfig.minSdkVersion 19
   }
   subproject.plugins.withId("com.android.library") {
     subproject.android.defaultConfig.minSdkVersion 19
   }
 }
 `;
+  if (!c.includes(marker)) {
+    c += block;
     fs.writeFileSync(rootBuildGradle, c, 'utf8');
     console.log('[patched] root build.gradle subprojects override');
+  } else {
+    // Upgrade existing block from older versions (e.g. app minSdk 23) to 19.
+    let replaced = c;
+    if (replaced.includes('subproject.android.defaultConfig.minSdkVersion 23')) {
+      replaced = replaced.replace(/subproject\.android\.defaultConfig\.minSdkVersion\s+23/g, 'subproject.android.defaultConfig.minSdkVersion 19');
+    }
+    // Ensure the explanatory note exists (best-effort, no-op if already present).
+    if (!replaced.includes('NOTE: app minSdk is 19 for Android 4.4 (API 19) TV boxes.')) {
+      replaced = replaced.replace('// force-minsdk-19', block.trim());
+      // Avoid duplicating the marker line if it was already present.
+      replaced = replaced.replace('// force-minsdk-19\n// force-minsdk-19', '// force-minsdk-19');
+    }
+    if (replaced !== c) {
+      fs.writeFileSync(rootBuildGradle, replaced, 'utf8');
+      console.log('[patched] root build.gradle subprojects override (updated)');
+    }
   }
 }
 
 // App build.gradle
 patchFile(appBuildGradle, [
-  { from: /minSdkVersion\s+rootProject\.ext\.minSdkVersion/g, to: 'minSdkVersion 23' },
-  { from: /minSdkVersion\s+Math\.max\([^\n]+\)/g, to: 'minSdkVersion 23' },
-  { from: /minSdkVersion\s+\d+/g, to: 'minSdkVersion 23' },
+  { from: /minSdkVersion\s+rootProject\.ext\.minSdkVersion/g, to: 'minSdkVersion 19' },
+  { from: /minSdk\s*=?\s*rootProject\.ext\.minSdkVersion/g, to: 'minSdkVersion 19' },
+  { from: /minSdkVersion\s+Math\.max\([^\n]+\)/g, to: 'minSdkVersion 19' },
+  { from: /minSdkVersion\s+\d+/g, to: 'minSdkVersion 19' },
+  { from: /minSdk\s*=?\s*\d+/g, to: 'minSdkVersion 19' },
   { from: /targetSdkVersion\s+rootProject\.ext\.targetSdkVersion/g, to: 'targetSdkVersion 28' },
+  { from: /targetSdk\s*=?\s*rootProject\.ext\.targetSdkVersion/g, to: 'targetSdkVersion 28' },
   { from: /targetSdkVersion\s+\d+/g, to: 'targetSdkVersion 28' },
+  { from: /targetSdk\s*=?\s*\d+/g, to: 'targetSdkVersion 28' },
   { from: "implementation(\"com.facebook.react:react-android\")",
     to: "implementation(\"com.facebook.react:react-android\")\n    implementation(\"androidx.multidex:multidex:2.0.1\")" },
   { from: "implementation 'com.facebook.react:react-android'",
@@ -101,19 +127,29 @@ if (fs.existsSync(appBuildGradle)) {
 patchFile(gradleProps, [
   { from: 'newArchEnabled=true', to: 'newArchEnabled=false' },
   { from: 'android.enableJetifier=false', to: 'android.enableJetifier=true' },
-  { from: /android\.minSdkVersion\s*=\s*\d+/g, to: 'android.minSdkVersion=23' },
+  { from: /android\.minSdkVersion\s*=\s*\d+/g, to: 'android.minSdkVersion=19' },
   { from: /android\.targetSdkVersion\s*=\s*\d+/g, to: 'android.targetSdkVersion=28' },
   { from: /android\.compileSdkVersion\s*=\s*\d+/g, to: 'android.compileSdkVersion=34' },
 ]);
 if (fs.existsSync(gradleProps)) {
   let c = fs.readFileSync(gradleProps, 'utf8');
   let changed = false;
-  const ensure = (line) => { const key = line.split('=')[0] + '='; if (!c.includes(key)) { c += '\n' + line; changed = true; } };
-  ensure('android.enableJetifier=true');
-  ensure('android.useAndroidX=true');
-  ensure('android.minSdkVersion=23');
-  ensure('android.targetSdkVersion=28');
-  ensure('org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8');
+  const upsert = (line) => {
+    const key = line.split('=')[0] + '=';
+    const re = new RegExp('^' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '.*$', 'm');
+    if (re.test(c)) {
+      const next = c.replace(re, line);
+      if (next !== c) { c = next; changed = true; }
+    } else {
+      c += '\n' + line;
+      changed = true;
+    }
+  };
+  upsert('android.enableJetifier=true');
+  upsert('android.useAndroidX=true');
+  upsert('android.minSdkVersion=19');
+  upsert('android.targetSdkVersion=28');
+  upsert('org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8');
   if (changed) {
     fs.writeFileSync(gradleProps, c, 'utf8');
     console.log('[patched] gradle.properties extras');
@@ -121,19 +157,30 @@ if (fs.existsSync(gradleProps)) {
 }
 
 // Manifest
-if (fs.existsSync(manifest)) {
-  let c = fs.readFileSync(manifest, 'utf8');
+for (const manifestPath of [manifest, manifestTemplate]) {
+  if (!fs.existsSync(manifestPath)) continue;
+  let c = fs.readFileSync(manifestPath, 'utf8');
   const original = c;
   if (!c.includes('xmlns:tools=')) {
     c = c.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android"',
       '<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"');
   }
   if (!c.includes('tools:overrideLibrary')) {
-    c = c.replace(
-      '<uses-feature android:name="android.software.leanback" android:required="false"/>',
-      `<uses-feature android:name="android.software.leanback" android:required="false"/>
-  <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="28" tools:overrideLibrary="com.facebook.react,com.facebook.hermes,com.facebook.soloader,com.facebook.debug,com.facebook.fbreact.specs,com.facebook.yoga,com.facebook.fresco,com.facebook.imagepipeline,com.facebook.imagepipeline.backends.okhttp3,com.facebook.imagepipeline.nativecode,com.facebook.drawee,com.facebook.drawee.backends.pipeline,com.facebook.common,com.facebook.datasource,com.facebook.memorytypes,com.facebook.imageformat,com.facebook.imageutils,com.facebook.nativeimagetranscoder,com.facebook.nativefilters,com.facebook.fresco.ui.common,com.facebook.fresco.vito,com.facebook.fresco.middleware,com.facebook.fresco.urimod,com.facebook.animated.gif,com.facebook.animated.webp,com.facebook.webp,com.facebook.animated.drawable,com.swmansion.reanimated,com.swmansion.gesturehandler,com.swmansion.rnscreens,com.th3rdwave.safeareacontext,org.reactnative.maskedview,com.reactnativecommunity.asyncstorage,com.reactnativecommunity.netinfo,com.oblador.vectoricons,com.horcrux.svg,com.reactnativecommunity.cookies,com.asterinet.react.tcpsocket,com.RNFetchBlob,com.vinzscam.reactnativefileviewer,com.brentvatne.exoplayer,com.brentvatne.react,com.reactnativecommunity.slider,expo.modules.av,expo.modules.core,expo.modules.constants,expo.modules.filesystem,expo.modules.font,expo.modules.keepawake,expo.modules.splashscreen,expo.modules.updates,expo.modules.video,expo,expo.modules,com.google.android.exoplayer2.ext.okhttp,com.google.android.exoplayer2,com.google.android.exoplayer2.core,com.google.android.exoplayer2.ui,com.google.android.exoplayer2.source.hls,com.google.android.exoplayer2.source.dash,com.google.android.exoplayer2.source.smoothstreaming,com.google.android.exoplayer2.database,com.google.android.exoplayer2.decoder,com.google.android.exoplayer2.extractor,com.google.android.exoplayer2.common,com.google.android.exoplayer2.datasource,androidx.media3.exoplayer,androidx.media3.common,androidx.media3.ui,androidx.media3.datasource,androidx.media3.exoplayer.hls,androidx.media3.exoplayer.dash,androidx.media3.exoplayer.smoothstreaming,com.facebook.imagepipeline.animated,com.facebook.imagepipeline.animated.impl,com.facebook.imagepipeline.animated.base,com.facebook.fresco.animation,com.facebook.fresco.animated.base,com.facebook.fresco.animated.giflite,com.facebook.fresco.animated.drawable,com.facebook.animated.base,com.facebook.fresco.vito.options,com.facebook.fresco.vito.core,com.facebook.fresco.vito.provider,com.facebook.fresco.vito.source,com.facebook.fresco.vito.ktx,com.facebook.fresco.vito.renderer,com.facebook.fresco.vito.view" />`
-    );
+    const usesSdk = `<uses-sdk android:minSdkVersion="19" android:targetSdkVersion="28" tools:overrideLibrary="com.facebook.react,com.facebook.hermes,com.facebook.soloader,com.facebook.debug,com.facebook.fbreact.specs,com.facebook.yoga,com.facebook.fresco,com.facebook.imagepipeline,com.facebook.imagepipeline.backends.okhttp3,com.facebook.imagepipeline.nativecode,com.facebook.drawee,com.facebook.drawee.backends.pipeline,com.facebook.common,com.facebook.datasource,com.facebook.memorytypes,com.facebook.imageformat,com.facebook.imageutils,com.facebook.nativeimagetranscoder,com.facebook.nativefilters,com.facebook.fresco.ui.common,com.facebook.fresco.vito,com.facebook.fresco.middleware,com.facebook.fresco.urimod,com.facebook.animated.gif,com.facebook.animated.webp,com.facebook.webp,com.facebook.animated.drawable,com.swmansion.reanimated,com.swmansion.gesturehandler,com.swmansion.rnscreens,com.th3rdwave.safeareacontext,org.reactnative.maskedview,com.reactnativecommunity.asyncstorage,com.reactnativecommunity.netinfo,com.oblador.vectoricons,com.horcrux.svg,com.reactnativecommunity.cookies,com.asterinet.react.tcpsocket,com.RNFetchBlob,com.vinzscam.reactnativefileviewer,com.brentvatne.exoplayer,com.brentvatne.react,com.reactnativecommunity.slider,expo.modules.av,expo.modules.core,expo.modules.constants,expo.modules.filesystem,expo.modules.font,expo.modules.keepawake,expo.modules.splashscreen,expo.modules.updates,expo.modules.video,expo,expo.modules,com.google.android.exoplayer2.ext.okhttp,com.google.android.exoplayer2,com.google.android.exoplayer2.core,com.google.android.exoplayer2.ui,com.google.android.exoplayer2.source.hls,com.google.android.exoplayer2.source.dash,com.google.android.exoplayer2.source.smoothstreaming,com.google.android.exoplayer2.database,com.google.android.exoplayer2.decoder,com.google.android.exoplayer2.extractor,com.google.android.exoplayer2.common,com.google.android.exoplayer2.datasource,androidx.media3.exoplayer,androidx.media3.common,androidx.media3.ui,androidx.media3.datasource,androidx.media3.exoplayer.hls,androidx.media3.exoplayer.dash,androidx.media3.exoplayer.smoothstreaming,com.facebook.imagepipeline.animated,com.facebook.imagepipeline.animated.impl,com.facebook.imagepipeline.animated.base,com.facebook.fresco.animation,com.facebook.fresco.animated.base,com.facebook.fresco.animated.giflite,com.facebook.fresco.animated.drawable,com.facebook.animated.base,com.facebook.fresco.vito.options,com.facebook.fresco.vito.core,com.facebook.fresco.vito.provider,com.facebook.fresco.vito.source,com.facebook.fresco.vito.ktx,com.facebook.fresco.vito.renderer,com.facebook.fresco.vito.view" />`;
+    if (c.includes('<uses-feature android:name="android.software.leanback" android:required="false"/>')) {
+      c = c.replace(
+        '<uses-feature android:name="android.software.leanback" android:required="false"/>',
+        `<uses-feature android:name="android.software.leanback" android:required="false"/>\n  ${usesSdk}`
+      );
+    } else if (c.includes('<queries>')) {
+      c = c.replace('<queries>', `  ${usesSdk}\n  <queries>`);
+    } else {
+      c = c.replace('</manifest>', `  ${usesSdk}\n</manifest>`);
+    }
+  } else {
+    // Ensure minSdk/targetSdk in existing uses-sdk are 19/28 for the template/manifest.
+    c = c.replace(/<uses-sdk([^>]*)android:minSdkVersion="\d+"/, '<uses-sdk$1android:minSdkVersion="19"');
+    c = c.replace(/<uses-sdk([^>]*)android:targetSdkVersion="\d+"/, '<uses-sdk$1android:targetSdkVersion="28"');
   }
   if (!c.includes('android:largeHeap="true"')) {
     c = c.replace('android:theme="@style/AppTheme"', 'android:largeHeap="true" android:theme="@style/AppTheme"');
@@ -141,13 +188,9 @@ if (fs.existsSync(manifest)) {
   if (!c.includes('android:hardwareAccelerated="true"')) {
     c = c.replace('<application ', '<application android:hardwareAccelerated="true" ');
   }
-  // ensure multidex name if needed
-  if (!c.includes('android:name="androidx.multidex.MultiDexApplication"') && !c.includes('android:name=".MainApplication"')) {
-    // leave as-is
-  }
   if (c !== original) {
-    fs.writeFileSync(manifest, c, 'utf8');
-    console.log('[patched] AndroidManifest.xml');
+    fs.writeFileSync(manifestPath, c, 'utf8');
+    console.log(`[patched] ${manifestPath}`);
   }
 }
 
