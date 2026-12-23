@@ -40,9 +40,6 @@ jobs:
       - name: Prebuild TV App
         run: yarn prebuild:ci
 
-      - name: Prebuild TV App
-        run: yarn prebuild:ci
-
       - name: Patch Android project for Android 4.4 (API 19)
         run: node scripts/patch-android44.js
 
