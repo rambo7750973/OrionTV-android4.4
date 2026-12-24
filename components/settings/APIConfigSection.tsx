@@ -53,7 +53,7 @@ export const APIConfigSection = forwardRef<APIConfigSectionRef, APIConfigSection
       onBlur?.();
     };
 
-    // TV閬ユ帶鍣ㄤ簨浠跺鐞?
+    // TV遥控器事件处理
     const handleTVEvent = React.useCallback(
       (event: any) => {
         if (isSectionFocused && event.eventType === "select") {
@@ -74,7 +74,7 @@ export const APIConfigSection = forwardRef<APIConfigSectionRef, APIConfigSection
       start: 0,
       end: 0,
     });
-    // 褰撶敤鎴锋墜鍔ㄧЩ鍔ㄥ厜鏍囨垨閫変腑鏂囨湰鏃讹紝鍚屾鍒?state锛堝彲閫夛級
+    // 当用户手动移动光标或选中文本时，同步到 state（可选）
     const onSelectionChange = ({
       nativeEvent: { selection },
     }: any) => {
@@ -87,9 +87,9 @@ export const APIConfigSection = forwardRef<APIConfigSectionRef, APIConfigSection
       >
         <View style={styles.inputContainer}>
           <View style={styles.titleContainer}>
-            <ThemedText style={styles.sectionTitle}>API 鍦板潃</ThemedText>
+            <ThemedText style={styles.sectionTitle}>API 地址</ThemedText>
             {!hideDescription && remoteInputEnabled && serverUrl && (
-              <ThemedText style={styles.subtitle}>鐢ㄦ墜鏈鸿闂?{serverUrl}锛屽彲杩滅▼杈撳叆</ThemedText>
+              <ThemedText style={styles.subtitle}>用手机访问 {serverUrl}，可远程输入</ThemedText>
             )}
           </View>
           <Animated.View style={inputAnimationStyle}>
@@ -98,24 +98,24 @@ export const APIConfigSection = forwardRef<APIConfigSectionRef, APIConfigSection
               style={[styles.input, isInputFocused && styles.inputFocused]}
               value={apiBaseUrl}
               onChangeText={handleUrlChange}
-              placeholder="杈撳叆鏈嶅姟鍣ㄥ湴鍧€"
+              placeholder="输入服务器地址"
               placeholderTextColor="#888"
               autoCapitalize="none"
               autoCorrect={false}
               onFocus={() => {
                 setIsInputFocused(true);
-                // 灏嗗厜鏍囩Щ鍔ㄥ埌鏂囨湰鏈熬
+                // 将光标移动到文本末尾
                 const end = apiBaseUrl.length;
                 setSelection({ start: end, end: end });
-                // 鏈夋椂闇€瑕佸欢杩熶竴涓嬶紝璁╃郴缁熷厛瀹屾垚 focus 鍐嶈缃?selection
-                //锛堝湪 Android 涓婃洿鍙潬锛?
+                // 将光标移动到文本末尾
+                //（在 Android 上更可靠）
                 setTimeout(() => {
-                  // 瀵逛簬鍙楁帶鐨?selection 宸茬粡鐢熸晥锛岃繖閲屼粎浣滀繚闄?
+                // 将光标移动到文本末尾
                   inputRef.current?.setNativeProps({ selection: { start: end, end: end } });
                 }, 0);
               }}
               selection={selection}
-              onSelectionChange={onSelectionChange} // 鍙€?
+              onSelectionChange={onSelectionChange} // 可选
 
               onBlur={() => setIsInputFocused(false)}
             />

@@ -7,13 +7,13 @@ import Logger from "@/utils/Logger";
 
 const logger = Logger.withTag('SettingsStore');
 
-// 妯″潡绾у紩鐢細褰撳墠姝ｅ湪杩涜鐨?fetchServerConfig Promise銆?
-// 渚?authStore.checkLoginStatus 鐩存帴 await锛岄伩鍏嶇敤鍥哄畾瓒呮椂杞瀵艰嚧鍐峰惎鍔ㄨ鍒ゃ€?
+// 模块级引用：当前正在进行的 fetchServerConfig Promise。
+// 供 authStore.checkLoginStatus 直接 await，避免用固定超时轮询导致冷启动误判。
 let serverConfigPromise: Promise<void> | null = null;
 
 /**
- * 鑾峰彇褰撳墠姝ｅ湪杩涜鐨?fetchServerConfig Promise锛堣嫢娌℃湁鍒欒繑鍥?null锛夈€?
- * 璋冪敤鏂瑰彲 await 瀹冧互纭繚 serverConfig 宸插氨缁紝鑰屼笉鏄敤鍥哄畾瓒呮椂杞銆?
+ * 获取当前正在进行的 fetchServerConfig Promise（若没有则返回 null）。
+ * 调用方可 await 它以确保 serverConfig 已就绪，而不是用固定超时轮询。
  */
 export function getServerConfigPromise(): Promise<void> | null {
   return serverConfigPromise;

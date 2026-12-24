@@ -16,31 +16,31 @@ interface NavigationItem {
 const navigationItems: NavigationItem[] = [
   {
     name: 'home',
-    label: '棣栭〉',
+    label: '首页',
     icon: Home,
     route: '/',
   },
   {
     name: 'live',
-    label: '鐩存挱',
+    label: '直播',
     icon: Tv,
     route: '/live',
   },
   {
     name: 'search',
-    label: '鎼滅储',
+    label: '搜索',
     icon: Search,
     route: '/search',
   },
   {
     name: 'favorites',
-    label: '鏀惰棌',
+    label: '收藏',
     icon: Heart,
     route: '/favorites',
   },
   {
     name: 'settings',
-    label: '璁剧疆',
+    label: '设置',
     icon: Settings,
     route: '/settings',
   },
@@ -62,7 +62,7 @@ export const MobileBottomNavigation: React.FC<MobileBottomNavigationProps> = ({
     return null;
   }
 
-  // 鍦ㄦ墜鏈虹杩囨护鎺夌洿鎾?tab
+  // 在手机端过滤掉直播 tab
   const filteredNavigationItems = navigationItems.filter(item => 
     responsiveConfig.deviceType !== 'mobile' || item.name !== 'live'
   );

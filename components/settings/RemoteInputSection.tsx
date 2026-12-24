@@ -45,7 +45,7 @@ export const RemoteInputSection: React.FC<RemoteInputSectionProps> = ({ onChange
     handleToggle(!remoteInputEnabled);
   }
 
-  // TV閬ユ帶鍣ㄤ簨浠跺鐞?
+  // TV遥控器事件处理
   const handleTVEvent = React.useCallback(
     (event: any) => {
       if (isFocused && event.eventType === "select") {
@@ -63,7 +63,7 @@ export const RemoteInputSection: React.FC<RemoteInputSectionProps> = ({ onChange
     >
       <Pressable style={styles.settingItem} onFocus={handleSectionFocus} onBlur={handleSectionBlur}>
         <View style={styles.settingInfo}>
-          <ThemedText style={styles.settingName}>鍚敤杩滅▼杈撳叆</ThemedText>
+          <ThemedText style={styles.settingName}>启用远程输入</ThemedText>
         </View>
         <Animated.View style={animationStyle}>
           { Platform.OS === 'ios' && Platform.isTV ? (
@@ -72,12 +72,12 @@ export const RemoteInputSection: React.FC<RemoteInputSectionProps> = ({ onChange
               onPress={() => handlePress()}
               style={styles.statusLabel}
             >
-              <ThemedText style={styles.statusValue}>{remoteInputEnabled ? '宸插惎鐢? : '宸茬鐢?}</ThemedText>
+              <ThemedText style={styles.statusValue}>{remoteInputEnabled ? '已启用' : '已禁用'}</ThemedText>
             </TouchableOpacity>
           ) : (
             <Switch
               value={remoteInputEnabled}
-              onValueChange={() => { }} // 绂佺敤Switch鐨勭洿鎺ヤ氦浜?
+              onValueChange={() => { }} // 禁用Switch的直接交互
               trackColor={{ false: "#767577", true: Colors.dark.primary }}
               thumbColor={remoteInputEnabled ? "#ffffff" : "#f4f3f4"}
               pointerEvents="none"
@@ -90,22 +90,22 @@ export const RemoteInputSection: React.FC<RemoteInputSectionProps> = ({ onChange
       {remoteInputEnabled && (
         <View style={styles.statusContainer}>
           <View style={styles.statusItem}>
-            <ThemedText style={styles.statusLabel}>鏈嶅姟鐘舵€侊細</ThemedText>
+            <ThemedText style={styles.statusLabel}>服务状态：</ThemedText>
             <ThemedText style={[styles.statusValue, { color: isServerRunning ? Colors.dark.primary : "#FF6B6B" }]}>
-              {isServerRunning ? "杩愯涓? : "宸插仠姝?}
+              {isServerRunning ? "运行中" : "已停止"}
             </ThemedText>
           </View>
 
           {serverUrl && (
             <View style={styles.statusItem}>
-              <ThemedText style={styles.statusLabel}>璁块棶鍦板潃锛?/ThemedText>
+              <ThemedText style={styles.statusLabel}>访问地址：</ThemedText>
               <ThemedText style={styles.statusValue}>{serverUrl}</ThemedText>
             </View>
           )}
 
           {error && (
             <View style={styles.statusItem}>
-              <ThemedText style={styles.statusLabel}>閿欒锛?/ThemedText>
+              <ThemedText style={styles.statusLabel}>错误：</ThemedText>
               <ThemedText style={[styles.statusValue, { color: "#FF6B6B" }]}>{error}</ThemedText>
             </View>
           )}
@@ -162,4 +162,3 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 });
-

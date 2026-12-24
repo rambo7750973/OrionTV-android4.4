@@ -87,13 +87,13 @@ const VideoCardMobile = forwardRef<View, VideoCardMobileProps>(
 
       longPressTriggered.current = true;
 
-      Alert.alert("鍒犻櫎瑙傜湅璁板綍", `纭畾瑕佸垹闄?${title}"鐨勮鐪嬭褰曞悧锛焋, [
+      Alert.alert("删除观看记录", `确定要删除"${title}"的观看记录吗？`, [
         {
-          text: "鍙栨秷",
+          text: "取消",
           style: "cancel",
         },
         {
-          text: "鍒犻櫎",
+          text: "删除",
           style: "destructive",
           onPress: async () => {
             try {
@@ -101,7 +101,7 @@ const VideoCardMobile = forwardRef<View, VideoCardMobileProps>(
               onRecordDeleted?.();
             } catch (error) {
               logger.info("Failed to delete play record:", error);
-              Alert.alert("閿欒", "鍒犻櫎瑙傜湅璁板綍澶辫触锛岃閲嶈瘯");
+              Alert.alert("错误", "删除观看记录失败，请重试");
             }
           },
         },
@@ -124,22 +124,22 @@ const VideoCardMobile = forwardRef<View, VideoCardMobileProps>(
           <View style={styles.card}>
             <Image source={{ uri: api.getImageProxyUrl(poster) }} style={styles.poster} />
             
-            {/* 杩涘害鏉?*/}
+            {/* 进度条 */}
             {isContinueWatching && (
               <View style={styles.progressContainer}>
                 <View style={[styles.progressBar, { width: `${(progress || 0) * 100}%` }]} />
               </View>
             )}
 
-            {/* 缁х画瑙傜湅鏍囪瘑 */}
+            {/* 继续观看标识 */}
             {isContinueWatching && (
               <View style={styles.continueWatchingBadge}>
                 <Play size={12} color="#ffffff" fill="#ffffff" />
-                <Text style={styles.continueWatchingText}>缁х画</Text>
+                <Text style={styles.continueWatchingText}>继续</Text>
               </View>
             )}
 
-            {/* 璇勫垎 */}
+            {/* 评分 */}
             {rate && (
               <View style={styles.ratingContainer}>
                 <Star size={10} color="#FFD700" fill="#FFD700" />
@@ -147,14 +147,14 @@ const VideoCardMobile = forwardRef<View, VideoCardMobileProps>(
               </View>
             )}
 
-            {/* 骞翠唤 */}
+            {/* 年份 */}
             {year && (
               <View style={styles.yearBadge}>
                 <Text style={styles.badgeText}>{year}</Text>
               </View>
             )}
 
-            {/* 鏉ユ簮 */}
+            {/* 来源 */}
             {sourceName && (
               <View style={styles.sourceNameBadge}>
                 <Text style={styles.badgeText}>{sourceName}</Text>
@@ -166,7 +166,7 @@ const VideoCardMobile = forwardRef<View, VideoCardMobileProps>(
             <ThemedText numberOfLines={2} style={styles.title}>{title}</ThemedText>
             {isContinueWatching && (
               <ThemedText style={styles.continueLabel} numberOfLines={1}>
-                绗瑊episodeIndex! + 1}闆?{Math.round((progress || 0) * 100)}%
+                第{episodeIndex! + 1}集 {Math.round((progress || 0) * 100)}%
               </ThemedText>
             )}
           </View>

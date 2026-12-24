@@ -28,7 +28,7 @@ const LoginModal = () => {
   // Load saved credentials when modal opens
   useEffect(() => {
     if (isLoginModalVisible && !isSettingsPage) {
-            // 鍏堢‘淇濋敭鐩樼姸鎬佹竻鐞?
+            // 先确保键盘状态清理
       Keyboard.dismiss();
 
       const loadCredentials = async () => {
@@ -40,7 +40,7 @@ const LoginModal = () => {
       };
       loadCredentials();
 
-      // 寤惰繜璁剧疆 Modal 灏辩华鐘舵€?
+      // 延迟设置 Modal 就绪状态
       const readyTimeout = setTimeout(() => {
         setIsModalReady(true);
       }, 300);
@@ -70,7 +70,7 @@ const LoginModal = () => {
     }
   }, [isModalReady, isLoginModalVisible, serverConfig, isSettingsPage]);
 
-  // 娓呯悊 effect - 纭繚 Modal 鍏抽棴鏃舵竻鐞嗘墍鏈夌姸鎬?
+  // 清理 effect - 确保 Modal 关闭时清理所有状态
   useEffect(() => {
     return () => {
       Keyboard.dismiss();
@@ -81,7 +81,7 @@ const LoginModal = () => {
   const handleLogin = async () => {
     const isLocalStorage = serverConfig?.StorageType === "localstorage";
     if (!password || (!isLocalStorage && !username)) {
-      Toast.show({ type: "error", text1: "璇疯緭鍏ョ敤鎴峰悕鍜屽瘑鐮? });
+      Toast.show({ type: "error", text1: "请输入用户名和密码" });
       return;
     }
     setIsLoading(true);
@@ -93,17 +93,17 @@ const LoginModal = () => {
       // Save credentials on successful login
       await LoginCredentialsManager.save({ username, password });
 
-      Toast.show({ type: "success", text1: "鐧诲綍鎴愬姛" });
+      Toast.show({ type: "success", text1: "登录成功" });
       // hideLoginModal();
 
       // // Show disclaimer alert after successful login
       // Alert.alert(
-      //   "鍏嶈矗澹版槑",
-      //   "鏈簲鐢ㄤ粎鎻愪緵褰辫淇℃伅鎼滅储鏈嶅姟锛屾墍鏈夊唴瀹瑰潎鏉ヨ嚜绗笁鏂圭綉绔欍€傛湰绔欎笉瀛樺偍浠讳綍瑙嗛璧勬簮锛屼笉瀵逛换浣曞唴瀹圭殑鍑嗙‘鎬с€佸悎娉曟€с€佸畬鏁存€ц礋璐ｃ€?,
-      //   [{ text: "纭畾" }]
+      //   "免责声明",
+      //   "本应用仅提供影视信息搜索服务，所有内容均来自第三方网站。本站不存储任何视频资源，不对任何内容的准确性、合法性、完整性负责。",
+      //   [{ text: "确定" }]
       // );
 
-            // 鍦ㄧ櫥褰曟垚鍔熷悗娓呯悊鐘舵€侊紝鍐嶆樉绀?Alert
+            // 在登录成功后清理状态，再显示 Alert
       const hideAndAlert = () => {
         hideLoginModal();
         setIsModalReady(false);
@@ -111,21 +111,21 @@ const LoginModal = () => {
 
         setTimeout(() => {
           Alert.alert(
-            "鍏嶈矗澹版槑",
-            "鏈簲鐢ㄤ粎鎻愪緵褰辫淇℃伅鎼滅储鏈嶅姟锛屾墍鏈夊唴瀹瑰潎鏉ヨ嚜绗笁鏂圭綉绔欍€傛湰绔欎笉瀛樺偍浠讳綍瑙嗛璧勬簮锛屼笉瀵逛换浣曞唴瀹圭殑鍑嗙‘鎬с€佸悎娉曟€с€佸畬鏁存€ц礋璐ｃ€?,
-            [{ text: "纭畾" }]
+            "免责声明",
+            "本应用仅提供影视信息搜索服务，所有内容均来自第三方网站。本站不存储任何视频资源，不对任何内容的准确性、合法性、完整性负责。",
+            [{ text: "确定" }]
           );
         }, 100);
       };
 
-      // 浣跨敤 InteractionManager 纭繚 UI 绋冲畾鍚庡啀鎵ц
+      // 使用 InteractionManager 确保 UI 稳定后再执行
       InteractionManager.runAfterInteractions(hideAndAlert);
 
     } catch (error) {
       Toast.show({
         type: "error",
-        text1: "鐧诲綍澶辫触",
-        text2: error instanceof Error ? error.message : "鐢ㄦ埛鍚嶆垨瀵嗙爜閿欒",
+        text1: "登录失败",
+        text2: error instanceof Error ? error.message : "用户名或密码错误",
       });
     } finally {
       setIsLoading(false);
@@ -146,13 +146,13 @@ const LoginModal = () => {
     >
       <View style={styles.overlay}>
         <ThemedView style={styles.container}>
-          <ThemedText style={styles.title}>闇€瑕佺櫥褰?/ThemedText>
-          <ThemedText style={styles.subtitle}>鏈嶅姟鍣ㄩ渶瑕侀獙璇佹偍鐨勮韩浠?/ThemedText>
+          <ThemedText style={styles.title}>需要登录</ThemedText>
+          <ThemedText style={styles.subtitle}>服务器需要验证您的身份</ThemedText>
           {serverConfig?.StorageType !== "localstorage" && (
             <TextInput
               ref={usernameInputRef}
               style={styles.input}
-              placeholder="璇疯緭鍏ョ敤鎴峰悕"
+              placeholder="请输入用户名"
               placeholderTextColor="#888"
               value={username}
               onChangeText={setUsername}
@@ -164,7 +164,7 @@ const LoginModal = () => {
           <TextInput
             ref={passwordInputRef}
             style={styles.input}
-            placeholder="璇疯緭鍏ュ瘑鐮?
+            placeholder="请输入密码"
             placeholderTextColor="#888"
             secureTextEntry
             value={password}
@@ -173,7 +173,7 @@ const LoginModal = () => {
             onSubmitEditing={handleLogin}
           />
           <StyledButton
-            text={isLoading ? "" : "鐧诲綍"}
+            text={isLoading ? "" : "登录"}
             onPress={handleLogin}
             disabled={isLoading}
             style={styles.button}
@@ -231,4 +231,3 @@ const styles = StyleSheet.create({
 });
 
 export default LoginModal;
-

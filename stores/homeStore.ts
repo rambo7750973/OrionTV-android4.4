@@ -27,35 +27,35 @@ export interface Category {
 }
 
 const initialCategories: Category[] = [
-  { title: "鏈€杩戞挱鏀?, type: "record" },
-  { title: "鐑棬鍓ч泦", type: "tv", tag: "鐑棬" },
-  { title: "鐢佃鍓?, type: "tv", tags: ["鍥戒骇鍓?, "缇庡墽", "鑻卞墽", "闊╁墽", "鏃ュ墽", "娓墽", "鏃ユ湰鍔ㄧ敾", "鍔ㄧ敾"] },
+  { title: "最近播放", type: "record" },
+  { title: "热门剧集", type: "tv", tag: "热门" },
+  { title: "电视剧", type: "tv", tags: ["国产剧", "美剧", "英剧", "韩剧", "日剧", "港剧", "日本动画", "动画"] },
   {
-    title: "鐢靛奖",
+    title: "电影",
     type: "movie",
     tags: [
-      "鐑棬",
-      "鏈€鏂?,
-      "缁忓吀",
-      "璞嗙摚楂樺垎",
-      "鍐烽棬浣崇墖",
-      "鍗庤",
-      "娆х編",
-      "闊╁浗",
-      "鏃ユ湰",
-      "鍔ㄤ綔",
-      "鍠滃墽",
-      "鐖辨儏",
-      "绉戝够",
-      "鎮枒",
-      "鎭愭€?,
+      "热门",
+      "最新",
+      "经典",
+      "豆瓣高分",
+      "冷门佳片",
+      "华语",
+      "欧美",
+      "韩国",
+      "日本",
+      "动作",
+      "喜剧",
+      "爱情",
+      "科幻",
+      "悬疑",
+      "恐怖",
     ],
   },
-  { title: "缁艰壓", type: "tv", tag: "缁艰壓" },
-  { title: "璞嗙摚 Top250", type: "movie", tag: "top250" },
+  { title: "综艺", type: "tv", tag: "综艺" },
+  { title: "豆瓣 Top250", type: "movie", tag: "top250" },
 ];
 
-// 娣诲姞缂撳瓨椤规帴鍙?
+// 添加缓存项接口
 interface CacheItem {
   data: RowItem[];
   timestamp: number;
@@ -63,9 +63,9 @@ interface CacheItem {
   hasMore: boolean;
 }
 
-const CACHE_EXPIRE_TIME = 5 * 60 * 1000; // 5鍒嗛挓杩囨湡
-const MAX_CACHE_SIZE = 10; // 鏈€澶х紦瀛樺閲?
-const MAX_ITEMS_PER_CACHE = 40; // 姣忎釜缂撳瓨鏈€澶ф潯鐩暟
+const CACHE_EXPIRE_TIME = 5 * 60 * 1000; // 5分钟过期
+const MAX_CACHE_SIZE = 10; // 最大缓存容量
+const MAX_ITEMS_PER_CACHE = 40; // 每个缓存最大条目数
 
 const getCacheKey = (category: Category) => {
   return `${category.type || 'unknown'}-${category.title}-${category.tag || ''}`;
@@ -91,7 +91,7 @@ interface HomeState {
   clearError: () => void;
 }
 
-// 鍐呭瓨缂撳瓨锛屽簲鐢ㄧ敓鍛藉懆鏈熷唴鏈夋晥
+// 内存缓存，应用生命周期内有效
 const dataCache = new Map<string, CacheItem>();
 
 const useHomeStore = create<HomeState>((set, get) => ({
@@ -111,14 +111,14 @@ const useHomeStore = create<HomeState>((set, get) => ({
     const { selectedCategory } = get();
     const cacheKey = getCacheKey(selectedCategory);
 
-    // 鏈€杩戞挱鏀句笉缂撳瓨锛屽缁堝疄鏃惰幏鍙?
+    // 最近播放不缓存，始终实时获取
     if (selectedCategory.type === 'record') {
       set({ loading: true, contentData: [], pageStart: 0, hasMore: true, error: null });
       await get().loadMoreData();
       return;
     }
 
-    // 妫€鏌ョ紦瀛?
+    // 检查缓存
     if (dataCache.has(cacheKey) && isValidCache(dataCache.get(cacheKey)!)) {
       const cachedData = dataCache.get(cacheKey)!;
       set({
@@ -188,40 +188,40 @@ const useHomeStore = create<HomeState>((set, get) => ({
         const cacheKey = getCacheKey(selectedCategory);
 
         if (pageStart === 0) {
-          // 娓呯悊杩囨湡缂撳瓨
+          // 清理过期缓存
           for (const [key, value] of dataCache.entries()) {
             if (!isValidCache(value)) {
               dataCache.delete(key);
             }
           }
 
-          // 濡傛灉缂撳瓨澶ぇ锛屽垹闄ゆ渶鏃х殑椤?
+          // 如果缓存太大，删除最旧的项
           if (dataCache.size >= MAX_CACHE_SIZE) {
             const oldestKey = Array.from(dataCache.keys())[0];
             dataCache.delete(oldestKey);
           }
 
-          // 闄愬埗缂撳瓨鐨勬暟鎹潯鐩暟锛屼絾涓嶉檺鍒舵樉绀虹殑鏁版嵁
+          // 限制缓存的数据条目数，但不限制显示的数据
           const cacheItems = newItems.slice(0, MAX_ITEMS_PER_CACHE);
 
-          // 瀛樺偍鏂扮紦瀛?
+          // 存储新缓存
           dataCache.set(cacheKey, {
             data: cacheItems,
             timestamp: Date.now(),
             type: selectedCategory.type,
-            hasMore: true // 濮嬬粓涓?true锛屽洜涓烘垜浠厑璁哥户缁姞杞?
+            hasMore: true // 始终为 true，因为我们允许继续加载
           });
 
           set({
-            contentData: newItems, // 浣跨敤瀹屾暣鐨勬柊鏁版嵁
+            contentData: newItems, // 使用完整的新数据
             pageStart: newItems.length,
             hasMore: result.list.length !== 0,
           });
         } else {
-          // 澧為噺鍔犺浇鏃舵洿鏂扮紦瀛?
+          // 增量加载时更新缓存
           const existingCache = dataCache.get(cacheKey);
           if (existingCache) {
-            // 鍙湁褰撶紦瀛樻暟鎹皯浜庢渶澶ч檺鍒舵椂鎵嶆洿鏂扮紦瀛?
+            // 只有当缓存数据少于最大限制时才更新缓存
             if (existingCache.data.length < MAX_ITEMS_PER_CACHE) {
               const updatedData = [...existingCache.data, ...newItems];
               const limitedCacheData = updatedData.slice(0, MAX_ITEMS_PER_CACHE);
@@ -229,12 +229,12 @@ const useHomeStore = create<HomeState>((set, get) => ({
               dataCache.set(cacheKey, {
                 ...existingCache,
                 data: limitedCacheData,
-                hasMore: true // 濮嬬粓涓?true锛屽洜涓烘垜浠厑璁哥户缁姞杞?
+                hasMore: true // 始终为 true，因为我们允许继续加载
               });
             }
           }
 
-          // 鏇存柊鐘舵€佹椂浣跨敤鎵€鏈夋暟鎹?
+          // 更新状态时使用所有数据
           set((state) => ({
             contentData: [...state.contentData, ...newItems],
             pageStart: state.pageStart + newItems.length,
@@ -248,24 +248,24 @@ const useHomeStore = create<HomeState>((set, get) => ({
         set({ hasMore: false });
       }
     } catch (err: any) {
-      let errorMessage = "鍔犺浇澶辫触锛岃閲嶈瘯";
+      let errorMessage = "加载失败，请重试";
 
       if (err.message === "API_URL_NOT_SET") {
-        errorMessage = "璇风偣鍑诲彸涓婅璁剧疆鎸夐挳锛岄厤缃偍鐨勬湇鍔″櫒鍦板潃";
+        errorMessage = "请点击右上角设置按钮，配置您的服务器地址";
       } else if (err.message === "UNAUTHORIZED") {
-        // 浼氳瘽瓒呮椂锛欰PI 灞傚凡灏濊瘯鑷姩閲嶇櫥骞堕噸璇曪紝浠嶅け璐ヨ鏄庨噸鐧讳篃娌℃垚鍔燂紝
-        // 姝ゆ椂鎵嶆彁绀虹敤鎴烽噸鏂扮櫥褰曪紙鐧诲綍妗嗙敱 restoreSession 寮瑰嚭锛夈€?
-        errorMessage = "璁よ瘉澶辫触锛岃閲嶆柊鐧诲綍";
+        // 会话超时：API 层已尝试自动重登并重试，仍失败说明重登也没成功，
+        // 此时才提示用户重新登录（登录框由 restoreSession 弹出）。
+        errorMessage = "认证失败，请重新登录";
       } else if (err.message.includes("Network")) {
-        errorMessage = "缃戠粶杩炴帴澶辫触锛岃妫€鏌ョ綉缁滆繛鎺?;
+        errorMessage = "网络连接失败，请检查网络连接";
       } else if (err.message.includes("timeout")) {
-        errorMessage = "璇锋眰瓒呮椂锛岃妫€鏌ョ綉缁滄垨鏈嶅姟鍣ㄧ姸鎬?;
+        errorMessage = "请求超时，请检查网络或服务器状态";
       } else if (err.message.includes("404")) {
-        errorMessage = "鏈嶅姟鍣ˋPI璺緞涓嶆纭紝璇锋鏌ユ湇鍔″櫒閰嶇疆";
+        errorMessage = "服务器API路径不正确，请检查服务器配置";
       } else if (err.message.includes("500")) {
-        errorMessage = "鏈嶅姟鍣ㄥ唴閮ㄩ敊璇紝璇疯仈绯荤鐞嗗憳";
+        errorMessage = "服务器内部错误，请联系管理员";
       } else if (err.message.includes("403")) {
-        errorMessage = "璁块棶琚嫆缁濓紝璇锋鏌ユ潈闄愯缃?;
+        errorMessage = "访问被拒绝，请检查权限设置";
       }
 
       set({ error: errorMessage });
@@ -301,7 +301,7 @@ const useHomeStore = create<HomeState>((set, get) => ({
           loading: false
         });
       } else {
-        // 鍒犻櫎杩囨湡缂撳瓨
+        // 删除过期缓存
         if (cachedData) {
           dataCache.delete(cacheKey);
         }
@@ -312,8 +312,8 @@ const useHomeStore = create<HomeState>((set, get) => ({
 
   refreshPlayRecords: async () => {
     const { apiBaseUrl } = useSettingsStore.getState();
-    // 璁剧疆灏氭湭鍔犺浇瀹屾垚锛坅piBaseUrl 涓虹┖锛夋椂鏃犳硶鍒ゆ柇鐧诲綍鎬侊紝鐩存帴璺宠繃锛?
-    // 閬垮厤鍐峰惎鍔ㄩ甯э紙瀛愮粍浠?focus 鏃╀簬 loadSettings 瀹屾垚锛夎鍒?鏈€杩戞挱鏀?鍒嗙被銆?
+    // 设置尚未加载完成（apiBaseUrl 为空）时无法判断登录态，直接跳过，
+    // 避免冷启动首帧（子组件 focus 早于 loadSettings 完成）误删"最近播放"分类。
     if (!apiBaseUrl) return;
     await useAuthStore.getState().checkLoginStatus(apiBaseUrl);
     const { isLoggedIn } = useAuthStore.getState();
@@ -357,4 +357,3 @@ const useHomeStore = create<HomeState>((set, get) => ({
 }));
 
 export default useHomeStore;
-

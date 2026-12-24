@@ -16,11 +16,11 @@ interface SidebarItem {
 }
 
 const sidebarItems: SidebarItem[] = [
-  { key: 'home', label: '棣栭〉', icon: Home, route: '/', section: 'main' },
-  { key: 'search', label: '鎼滅储', icon: Search, route: '/search', section: 'main' },
-  { key: 'live', label: '鐩存挱', icon: Tv, route: '/live', section: 'main' },
-  { key: 'favorites', label: '鏀惰棌', icon: Heart, route: '/favorites', section: 'user' },
-  { key: 'settings', label: '璁剧疆', icon: Settings, route: '/settings', section: 'user' },
+  { key: 'home', label: '首页', icon: Home, route: '/', section: 'main' },
+  { key: 'search', label: '搜索', icon: Search, route: '/search', section: 'main' },
+  { key: 'live', label: '直播', icon: Tv, route: '/live', section: 'main' },
+  { key: 'favorites', label: '收藏', icon: Heart, route: '/favorites', section: 'user' },
+  { key: 'settings', label: '设置', icon: Settings, route: '/settings', section: 'user' },
 ];
 
 interface TabletSidebarNavigatorProps {
@@ -40,7 +40,7 @@ const TabletSidebarNavigator: React.FC<TabletSidebarNavigatorProps> = ({
   
   const [internalCollapsed, setInternalCollapsed] = useState(false);
   
-  // 浣跨敤澶栭儴鎺у埗鐨刢ollapsed鐘舵€侊紝濡傛灉娌℃湁鍒欎娇鐢ㄥ唴閮ㄧ姸鎬?
+  // 使用外部控制的collapsed状态，如果没有则使用内部状态
   const collapsed = controlledCollapsed !== undefined ? controlledCollapsed : internalCollapsed;
   
   const handleToggleCollapse = () => {
@@ -58,7 +58,7 @@ const TabletSidebarNavigator: React.FC<TabletSidebarNavigatorProps> = ({
       router.push(route as any);
     }
     
-    // 鍦ㄧ珫灞忔ā寮忎笅锛屽鑸悗鑷姩鎶樺彔渚ц竟鏍?
+    // 在竖屏模式下，导航后自动折叠侧边栏
     if (isPortrait && !controlledCollapsed) {
       setInternalCollapsed(true);
     }
@@ -83,7 +83,7 @@ const TabletSidebarNavigator: React.FC<TabletSidebarNavigatorProps> = ({
         <View key={section} style={dynamicStyles.section}>
           {!collapsed && (
             <ThemedText style={dynamicStyles.sectionTitle}>
-              {section === 'main' ? '涓昏鍔熻兘' : '鐢ㄦ埛'}
+              {section === 'main' ? '主要功能' : '用户'}
             </ThemedText>
           )}
           {sectionItems.map((item) => {
@@ -120,9 +120,9 @@ const TabletSidebarNavigator: React.FC<TabletSidebarNavigatorProps> = ({
 
   return (
     <View style={dynamicStyles.container}>
-      {/* 渚ц竟鏍?*/}
+      {/* 侧边栏 */}
       <View style={[dynamicStyles.sidebar, collapsed && dynamicStyles.collapsedSidebar]}>
-        {/* 渚ц竟鏍忓ご閮?*/}
+        {/* 侧边栏头部 */}
         <View style={dynamicStyles.sidebarHeader}>
           <TouchableOpacity
             onPress={handleToggleCollapse}
@@ -140,13 +140,13 @@ const TabletSidebarNavigator: React.FC<TabletSidebarNavigatorProps> = ({
           )}
         </View>
 
-        {/* 渚ц竟鏍忓唴瀹?*/}
+        {/* 侧边栏内容 */}
         <ScrollView style={dynamicStyles.sidebarContent} showsVerticalScrollIndicator={false}>
           {renderSidebarItems()}
         </ScrollView>
       </View>
 
-      {/* 涓诲唴瀹瑰尯鍩?*/}
+      {/* 主内容区域 */}
       <View style={dynamicStyles.content}>
         {children}
       </View>
@@ -167,7 +167,7 @@ const createStyles = (spacing: number, sidebarWidth: number, isPortrait: boolean
       backgroundColor: '#1c1c1e',
       borderRightWidth: 1,
       borderRightColor: '#333',
-      zIndex: isPortrait ? 1000 : 1, // 鍦ㄧ珫灞忔椂鎻愰珮灞傜骇
+      zIndex: isPortrait ? 1000 : 1, // 在竖屏时提高层级
     },
     collapsedSidebar: {
       width: 60,

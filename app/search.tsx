@@ -33,7 +33,7 @@ export default function SearchScreen() {
   const { remoteInputEnabled } = useSettingsStore();
   const router = useRouter();
 
-  // 鍝嶅簲寮忓竷灞€閰嶇疆
+  // 响应式布局配置
   const responsiveConfig = useResponsiveLayout();
   const commonStyles = getCommonResponsiveStyles(responsiveConfig);
   const { deviceType, spacing } = responsiveConfig;
@@ -71,10 +71,10 @@ export default function SearchScreen() {
       if (response.results.length > 0) {
         setResults(response.results);
       } else {
-        setError("娌℃湁鎵惧埌鐩稿叧鍐呭");
+        setError("没有找到相关内容");
       }
     } catch (err) {
-      setError("鎼滅储澶辫触锛岃绋嶅悗閲嶈瘯銆?);
+      setError("搜索失败，请稍后重试。");
       logger.info("Search failed:", err);
     } finally {
       setLoading(false);
@@ -85,9 +85,9 @@ export default function SearchScreen() {
 
   const handleQrPress = () => {
     if (!remoteInputEnabled) {
-      Alert.alert("杩滅▼杈撳叆鏈惎鐢?, "璇峰厛鍦ㄨ缃〉闈腑鍚敤杩滅▼杈撳叆鍔熻兘", [
-        { text: "鍙栨秷", style: "cancel" },
-        { text: "鍘昏缃?, onPress: () => router.push("/settings") },
+      Alert.alert("远程输入未启用", "请先在设置页面中启用远程输入功能", [
+        { text: "取消", style: "cancel" },
+        { text: "去设置", onPress: () => router.push("/settings") },
       ]);
       return;
     }
@@ -106,7 +106,7 @@ export default function SearchScreen() {
     />
   );
 
-  // 鍔ㄦ€佹牱寮?
+  // 动态样式
   const dynamicStyles = createResponsiveStyles(deviceType, spacing);
 
   const renderSearchContent = () => (
@@ -125,7 +125,7 @@ export default function SearchScreen() {
           <TextInput
             ref={textInputRef}
             style={dynamicStyles.input}
-            placeholder="鎼滅储鐢靛奖銆佸墽闆?.."
+            placeholder="搜索电影、剧集..."
             placeholderTextColor="#888"
             value={keyword}
             onChangeText={setKeyword}
@@ -157,7 +157,7 @@ export default function SearchScreen() {
           renderItem={renderItem}
           loading={loading}
           error={error}
-          emptyMessage="杈撳叆鍏抽敭璇嶅紑濮嬫悳绱?
+          emptyMessage="输入关键词开始搜索"
         />
       )}
       <RemoteControlModal />
@@ -170,14 +170,14 @@ export default function SearchScreen() {
     </ThemedView>
   );
 
-  // 鏍规嵁璁惧绫诲瀷鍐冲畾鏄惁鍖呰鍦ㄥ搷搴斿紡瀵艰埅涓?
+  // 根据设备类型决定是否包装在响应式导航中
   if (deviceType === 'tv') {
     return content;
   }
 
   return (
     <ResponsiveNavigation>
-      <ResponsiveHeader title="鎼滅储" showBackButton />
+      <ResponsiveHeader title="搜索" showBackButton />
       {content}
     </ResponsiveNavigation>
   );
@@ -237,4 +237,3 @@ const createResponsiveStyles = (deviceType: string, spacing: number) => {
     },
   });
 };
-

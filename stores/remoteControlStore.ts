@@ -48,7 +48,7 @@ export const useRemoteControlStore = create<RemoteControlState>((set, get) => ({
       logger.info('Server started, URL:', url);
       set({ isServerRunning: true, serverUrl: url, error: null });
     } catch {
-      const errorMessage = '鍚姩澶辫触锛岃寮哄埗閫€搴旂敤鍚庨噸璇曘€?;
+      const errorMessage = '启动失败，请强制退应用后重试。';
       logger.error('Failed to start server:', errorMessage);
       set({ error: errorMessage });
     }

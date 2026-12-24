@@ -16,7 +16,7 @@ export default function DetailScreen() {
   const { q, source, id } = useLocalSearchParams<{ q: string; source?: string; id?: string }>();
   const router = useRouter();
 
-  // 鍝嶅簲寮忓竷灞€閰嶇疆
+  // 响应式布局配置
   const responsiveConfig = useResponsiveLayout();
   const commonStyles = getCommonResponsiveStyles(responsiveConfig);
   const { deviceType, spacing } = responsiveConfig;
@@ -77,7 +77,7 @@ export default function DetailScreen() {
 
     return (
       <ResponsiveNavigation>
-        <ResponsiveHeader title="璇︽儏" showBackButton />
+        <ResponsiveHeader title="详情" showBackButton />
         {content}
       </ResponsiveNavigation>
     );
@@ -86,7 +86,7 @@ export default function DetailScreen() {
   if (!detail) {
     const content = (
       <ThemedView style={[commonStyles.safeContainer, commonStyles.center]}>
-        <ThemedText type="subtitle">鏈壘鍒拌鎯呬俊鎭?/ThemedText>
+        <ThemedText type="subtitle">未找到详情信息</ThemedText>
       </ThemedView>
     );
 
@@ -96,21 +96,21 @@ export default function DetailScreen() {
 
     return (
       <ResponsiveNavigation>
-        <ResponsiveHeader title="璇︽儏" showBackButton />
+        <ResponsiveHeader title="详情" showBackButton />
         {content}
       </ResponsiveNavigation>
     );
   }
 
-  // 鍔ㄦ€佹牱寮?
+  // 动态样式
   const dynamicStyles = createResponsiveStyles(deviceType, spacing);
 
   const renderDetailContent = () => {
     if (deviceType === 'mobile') {
-      // 绉诲姩绔瀭鐩村竷灞€
+      // 移动端垂直布局
       return (
         <ScrollView style={dynamicStyles.scrollContainer}>
-          {/* 娴锋姤鍜屽熀鏈俊鎭?*/}
+          {/* 海报和基本信息 */}
           <View style={dynamicStyles.mobileTopContainer}>
             <Image source={{ uri: detail.poster }} style={dynamicStyles.mobilePoster} />
             <View style={dynamicStyles.mobileInfoContainer}>
@@ -133,15 +133,15 @@ export default function DetailScreen() {
             </View>
           </View>
 
-          {/* 鎻忚堪 */}
+          {/* 描述 */}
           <View style={dynamicStyles.descriptionContainer}>
             <ThemedText style={dynamicStyles.description}>{detail.desc}</ThemedText>
           </View>
 
-          {/* 鎾斁婧?*/}
+          {/* 播放源 */}
           <View style={dynamicStyles.sourcesContainer}>
             <View style={dynamicStyles.sourcesTitleContainer}>
-              <ThemedText style={dynamicStyles.sourcesTitle}>鎾斁婧?({searchResults.length})</ThemedText>
+              <ThemedText style={dynamicStyles.sourcesTitle}>播放源 ({searchResults.length})</ThemedText>
               {!allSourcesLoaded && <ActivityIndicator style={{ marginLeft: 10 }} />}
             </View>
             <View style={dynamicStyles.sourceList}>
@@ -158,7 +158,7 @@ export default function DetailScreen() {
                     {item.episodes.length > 1 && (
                       <View style={[dynamicStyles.badge, isSelected && dynamicStyles.selectedBadge]}>
                         <Text style={dynamicStyles.badgeText}>
-                          {item.episodes.length > 99 ? "99+" : `${item.episodes.length}`} 闆?
+                          {item.episodes.length > 99 ? "99+" : `${item.episodes.length}`} 集
                         </Text>
                       </View>
                     )}
@@ -173,16 +173,16 @@ export default function DetailScreen() {
             </View>
           </View>
 
-          {/* 鍓ч泦鍒楄〃 */}
+          {/* 剧集列表 */}
           <View style={dynamicStyles.episodesContainer}>
-            <ThemedText style={dynamicStyles.episodesTitle}>鎾斁鍒楄〃</ThemedText>
+            <ThemedText style={dynamicStyles.episodesTitle}>播放列表</ThemedText>
             <View style={dynamicStyles.episodeList}>
               {detail.episodes.map((episode, index) => (
                 <StyledButton
                   key={index}
                   style={dynamicStyles.episodeButton}
                   onPress={() => handlePlay(index)}
-                  text={`绗?${index + 1} 闆哷}
+                  text={`第 ${index + 1} 集`}
                   textStyle={dynamicStyles.episodeButtonText}
                 />
               ))}
@@ -191,7 +191,7 @@ export default function DetailScreen() {
         </ScrollView>
       );
     } else {
-      // 骞虫澘鍜孴V绔按骞冲竷灞€
+      // 平板和TV端水平布局
       return (
         <ScrollView style={dynamicStyles.scrollContainer}>
           <View style={dynamicStyles.topContainer}>
@@ -223,7 +223,7 @@ export default function DetailScreen() {
           <View style={dynamicStyles.bottomContainer}>
             <View style={dynamicStyles.sourcesContainer}>
               <View style={dynamicStyles.sourcesTitleContainer}>
-                <ThemedText style={dynamicStyles.sourcesTitle}>閫夋嫨鎾斁婧?鍏?{searchResults.length} 涓?/ThemedText>
+                <ThemedText style={dynamicStyles.sourcesTitle}>选择播放源 共 {searchResults.length} 个</ThemedText>
                 {!allSourcesLoaded && <ActivityIndicator style={{ marginLeft: 10 }} />}
               </View>
               <View style={dynamicStyles.sourceList}>
@@ -241,7 +241,7 @@ export default function DetailScreen() {
                       {item.episodes.length > 1 && (
                         <View style={[dynamicStyles.badge, isSelected && dynamicStyles.selectedBadge]}>
                           <Text style={dynamicStyles.badgeText}>
-                            {item.episodes.length > 99 ? "99+" : `${item.episodes.length}`} 闆?
+                            {item.episodes.length > 99 ? "99+" : `${item.episodes.length}`} 集
                           </Text>
                         </View>
                       )}
@@ -256,14 +256,14 @@ export default function DetailScreen() {
               </View>
             </View>
             <View style={dynamicStyles.episodesContainer}>
-              <ThemedText style={dynamicStyles.episodesTitle}>鎾斁鍒楄〃</ThemedText>
+              <ThemedText style={dynamicStyles.episodesTitle}>播放列表</ThemedText>
               <ScrollView contentContainerStyle={dynamicStyles.episodeList}>
                 {detail.episodes.map((episode, index) => (
                   <StyledButton
                     key={index}
                     style={dynamicStyles.episodeButton}
                     onPress={() => handlePlay(index)}
-                    text={`绗?${index + 1} 闆哷}
+                    text={`第 ${index + 1} 集`}
                     textStyle={dynamicStyles.episodeButtonText}
                   />
                 ))}
@@ -281,14 +281,14 @@ export default function DetailScreen() {
     </ThemedView>
   );
 
-  // 鏍规嵁璁惧绫诲瀷鍐冲畾鏄惁鍖呰鍦ㄥ搷搴斿紡瀵艰埅涓?
+  // 根据设备类型决定是否包装在响应式导航中
   if (deviceType === 'tv') {
     return content;
   }
 
   return (
     <ResponsiveNavigation>
-      <ResponsiveHeader title={detail?.title || "璇︽儏"} showBackButton />
+      <ResponsiveHeader title={detail?.title || "详情"} showBackButton />
       {content}
     </ResponsiveNavigation>
   );
@@ -304,7 +304,7 @@ const createResponsiveStyles = (deviceType: string, spacing: number) => {
       flex: 1,
     },
     
-    // 绉诲姩绔笓鐢ㄦ牱寮?
+    // 移动端专用样式
     mobileTopContainer: {
       paddingHorizontal: spacing,
       paddingTop: spacing,
@@ -325,7 +325,7 @@ const createResponsiveStyles = (deviceType: string, spacing: number) => {
       paddingBottom: spacing,
     },
 
-    // 骞虫澘鍜孴V绔牱寮?
+    // 平板和TV端样式
     topContainer: {
       flexDirection: "row",
       padding: spacing,
@@ -344,7 +344,7 @@ const createResponsiveStyles = (deviceType: string, spacing: number) => {
       height: 150,
     },
 
-    // 閫氱敤鏍峰紡
+    // 通用样式
     titleContainer: {
       flexDirection: "row",
       alignItems: "center",
@@ -377,7 +377,7 @@ const createResponsiveStyles = (deviceType: string, spacing: number) => {
       lineHeight: isMobile ? 18 : 22,
     },
 
-    // 鎾斁婧愬拰鍓ч泦鏍峰紡
+    // 播放源和剧集样式
     bottomContainer: {
       paddingHorizontal: spacing,
     },
@@ -447,4 +447,3 @@ const createResponsiveStyles = (deviceType: string, spacing: number) => {
     },
   });
 };
-

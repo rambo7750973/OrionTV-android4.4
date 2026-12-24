@@ -27,7 +27,7 @@ type SectionItem = {
   key: string;
 };
 
-/** 杩囨护鎺?false/undefined锛屽府 TypeScript 鎺ㄦ柇鍑虹湡姝ｇ殑鏁扮粍鍏冪礌绫诲瀷 */
+/** 过滤掉 false/undefined，帮 TypeScript 推断出真正的数组元素类型 */
 function isSectionItem(
   item: false | undefined | SectionItem
 ): item is SectionItem {
@@ -40,7 +40,7 @@ export default function SettingsScreen() {
   const backgroundColor = useThemeColor({}, "background");
   const insets = useSafeAreaInsets();
 
-  // 鍝嶅簲寮忓竷灞€閰嶇疆
+  // 响应式布局配置
   const responsiveConfig = useResponsiveLayout();
   const commonStyles = getCommonResponsiveStyles(responsiveConfig);
   const { deviceType, spacing } = responsiveConfig;
@@ -86,10 +86,10 @@ export default function SettingsScreen() {
       setHasChanges(false);
       Toast.show({
         type: "success",
-        text1: "淇濆瓨鎴愬姛",
+        text1: "保存成功",
       });
     } catch {
-      Alert.alert("閿欒", "淇濆瓨璁剧疆澶辫触");
+      Alert.alert("错误", "保存设置失败");
     } finally {
       setIsLoading(false);
     }
@@ -100,7 +100,7 @@ export default function SettingsScreen() {
   };
 
   // const sections = [
-  //   // 杩滅▼杈撳叆閰嶇疆 - 浠呭湪闈炴墜鏈虹鏄剧ず
+  //   // 远程输入配置 - 仅在非手机端显示
   //   deviceType !== "mobile" && {
   //     component: (
   //       <RemoteInputSection
@@ -127,7 +127,7 @@ export default function SettingsScreen() {
   //     ),
   //     key: "api",
   //   },
-  //   // 鐩存挱婧愰厤缃?- 浠呭湪闈炴墜鏈虹鏄剧ず
+  //   // 直播源配置 - 仅在非手机端显示
   //   deviceType !== "mobile" && {
   //     component: (
   //       <LiveStreamSection
@@ -202,10 +202,10 @@ export default function SettingsScreen() {
       component: <UpdateSection />,
       key: "update",
     },
-  ] as const; // 鎶婃瘡涓璞￠兘褰撲綔瀛楅潰閲忎繚鐣?
-  /** 杩欓噷寰楀埌鐨?sections 宸茬粡鏄?SectionItem[]锛堟病鏈?false锛?*/
+  ] as const; // 把每个对象都当作字面量保留
+  /** 这里得到的 sections 已经是 SectionItem[]（没有 false） */
   const sections: SectionItem[] = rawSections.filter(isSectionItem);
-// 鍔ㄦ€佹牱寮?
+  // TV遥控器事件处理 - 仅在TV设备上启用
   const dynamicStyles = createResponsiveStyles(deviceType, spacing, insets);
 
   const renderSettingsContent = () => (
@@ -214,7 +214,7 @@ export default function SettingsScreen() {
         <ThemedView style={[commonStyles.container, dynamicStyles.container]}>
         {deviceType === "tv" && (
           <View style={dynamicStyles.header}>
-            <ThemedText style={dynamicStyles.title}>璁剧疆</ThemedText>
+            <ThemedText style={dynamicStyles.title}>设置</ThemedText>
           </View>
         )}
 
@@ -234,7 +234,7 @@ export default function SettingsScreen() {
         </View> */}
         <View style={dynamicStyles.scrollView}>
           {sections.map(item => (
-            // 蹇呴』鎶?key 鏀惧湪鏈€澶栧眰鐨?View 涓?
+            // 必须把 key 放在最外层的 View 上
             <View key={item.key} style={dynamicStyles.itemWrapper}>
               {item.component}
             </View>
@@ -243,7 +243,7 @@ export default function SettingsScreen() {
 
         <View style={dynamicStyles.footer}>
           <StyledButton
-            text={isLoading ? "淇濆瓨涓?.." : "淇濆瓨璁剧疆"}
+            text={isLoading ? "保存中..." : "保存设置"}
             onPress={handleSave}
             variant="primary"
             disabled={!hasChanges || isLoading}
@@ -255,14 +255,14 @@ export default function SettingsScreen() {
     // </KeyboardAvoidingView>
   );
 
-  // 鏍规嵁璁惧绫诲瀷鍐冲畾鏄惁鍖呰鍦ㄥ搷搴斿紡瀵艰埅涓?
+  // 根据设备类型决定是否包装在响应式导航中
   if (deviceType === "tv") {
     return renderSettingsContent();
   }
 
   return (
     <ResponsiveNavigation>
-      <ResponsiveHeader title="璁剧疆" showBackButton />
+      <ResponsiveHeader title="设置" showBackButton />
       {renderSettingsContent()}
     </ResponsiveNavigation>
   );
@@ -311,7 +311,7 @@ const createResponsiveStyles = (deviceType: string, spacing: number, insets: any
       opacity: 0.5,
     },
     itemWrapper: {
-      marginBottom: spacing,   // 杩欓噷鐨?spacing 鏉ヨ嚜 useResponsiveLayout()
+      marginBottom: spacing,
     },
   });
 };

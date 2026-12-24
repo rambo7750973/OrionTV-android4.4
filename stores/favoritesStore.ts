@@ -23,7 +23,7 @@ const useFavoritesStore = create<FavoritesState>((set) => ({
       //   favoritesArray.sort((a, b) => (b.save_time || 0) - (a.save_time || 0));
       set({ favorites: favoritesArray, loading: false });
     } catch (e) {
-      const error = e instanceof Error ? e.message : "鑾峰彇鏀惰棌鍒楄〃澶辫触";
+      const error = e instanceof Error ? e.message : "获取收藏列表失败";
       set({ error, loading: false });
     }
   },

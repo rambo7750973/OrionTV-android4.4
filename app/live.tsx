@@ -15,7 +15,7 @@ import { DeviceUtils } from "@/utils/DeviceUtils";
 export default function LiveScreen() {
   const { m3uUrl } = useSettingsStore();
   
-  // 鍝嶅簲寮忓竷灞€閰嶇疆
+  // 响应式布局配置
   const responsiveConfig = useResponsiveLayout();
   const commonStyles = getCommonResponsiveStyles(responsiveConfig);
   const { deviceType, spacing } = responsiveConfig;
@@ -103,7 +103,7 @@ export default function LiveScreen() {
 
   useTVEventHandler(deviceType === 'tv' ? handleTVEvent : () => {});
 
-  // 鍔ㄦ€佹牱寮?
+  // 动态样式
   const dynamicStyles = createResponsiveStyles(deviceType, spacing);
 
   const renderLiveContent = () => (
@@ -121,7 +121,7 @@ export default function LiveScreen() {
       >
         <View style={dynamicStyles.modalContainer}>
           <View style={dynamicStyles.modalContent}>
-            <Text style={dynamicStyles.modalTitle}>閫夋嫨棰戦亾</Text>
+            <Text style={dynamicStyles.modalTitle}>选择频道</Text>
             <View style={dynamicStyles.listContainer}>
               <View style={dynamicStyles.groupColumn}>
                 <FlatList
@@ -171,14 +171,14 @@ export default function LiveScreen() {
     </ThemedView>
   );
 
-  // 鏍规嵁璁惧绫诲瀷鍐冲畾鏄惁鍖呰鍦ㄥ搷搴斿紡瀵艰埅涓?
+  // 根据设备类型决定是否包装在响应式导航中
   if (deviceType === 'tv') {
     return content;
   }
 
   return (
     <ResponsiveNavigation>
-      <ResponsiveHeader title="鐩存挱" showBackButton />
+      <ResponsiveHeader title="直播" showBackButton />
       {content}
     </ResponsiveNavigation>
   );

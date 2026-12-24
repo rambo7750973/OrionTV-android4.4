@@ -26,7 +26,7 @@ export default function HomeScreen() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const insets = useSafeAreaInsets();
 
-  // 鍝嶅簲寮忓竷灞€閰嶇疆
+  // 响应式布局配置
   const responsiveConfig = useResponsiveLayout();
   const commonStyles = getCommonResponsiveStyles(responsiveConfig);
   const { deviceType, spacing } = responsiveConfig;
@@ -53,7 +53,7 @@ export default function HomeScreen() {
     }, [refreshPlayRecords])
   );
 
-    // 鍙屽嚮杩斿洖閫€鍑洪€昏緫锛堝彧闄愬綋鍓嶉〉闈級
+    // 双击返回退出逻辑（只限当前页面）
   const backPressTimeRef = useRef<number | null>(null);
 
   useFocusEffect(
@@ -61,23 +61,23 @@ export default function HomeScreen() {
     const handleBackPress = () => {
       const now = Date.now();
 
-      // 濡傛灉杩樻病鎸夎繃杩斿洖閿紝鎴栬窛绂讳笂娆¤秴杩?绉?
+      // 如果还没按过返回键，或距离上次超过2秒
       if (!backPressTimeRef.current || now - backPressTimeRef.current > 2000) {
         backPressTimeRef.current = now;
-        ToastAndroid.show("鍐嶆寜涓€娆¤繑鍥為敭閫€鍑?, ToastAndroid.SHORT);
-        return true; // 鎷︽埅杩斿洖浜嬩欢锛屼笉閫€鍑?
+        ToastAndroid.show("再按一次返回键退出", ToastAndroid.SHORT);
+        return true; // 拦截返回事件，不退出
       }
 
-      // 涓ゆ杩斿洖閿棿闅斿皬浜?绉掞紝閫€鍑哄簲鐢?
+      // 两次返回键间隔小于2秒，退出应用
       BackHandler.exitApp();
       return true;
     };
 
-    // 浠呴檺 Android 骞冲彴鍚敤姝ゅ姛鑳?
+    // 仅限 Android 平台启用此功能
     if (Platform.OS === "android") {
       const backHandler = BackHandler.addEventListener("hardwareBackPress", handleBackPress);
 
-      // 杩斿洖棣栭〉鏃堕噸缃姸鎬?
+      // 返回首页时重置状态
       return () => {
         backHandler.remove();
         backPressTimeRef.current = null;
@@ -86,11 +86,11 @@ export default function HomeScreen() {
   }, [])
 );
 
-  // 缁熶竴鐨勬暟鎹幏鍙栭€昏緫
+  // 统一的数据获取逻辑
   useEffect(() => {
     if (!selectedCategory) return;
 
-    // 濡傛灉鏄鍣ㄥ垎绫讳笖娌℃湁閫夋嫨鏍囩锛岃缃粯璁ゆ爣绛?
+    // 如果是容器分类且没有选择标签，设置默认标签
     if (selectedCategory.tags && !selectedCategory.tag) {
       const defaultTag = selectedCategory.tags[0];
       setSelectedTag(defaultTag);
@@ -98,13 +98,13 @@ export default function HomeScreen() {
       return;
     }
 
-    // 鍙湁鍦ˋPI閰嶇疆瀹屾垚涓斿垎绫绘湁鏁堟椂鎵嶈幏鍙栨暟鎹?
+    // 只有在API配置完成且分类有效时才获取数据
     if (apiConfigStatus.isConfigured && !apiConfigStatus.needsConfiguration) {
-      // 瀵逛簬鏈夋爣绛剧殑鍒嗙被锛岄渶瑕佺‘淇濇湁鏍囩鎵嶈幏鍙栨暟鎹?
+      // 对于有标签的分类，需要确保有标签才获取数据
       if (selectedCategory.tags && selectedCategory.tag) {
         fetchInitialData();
       }
-      // 瀵逛簬鏃犳爣绛剧殑鍒嗙被锛岀洿鎺ヨ幏鍙栨暟鎹?
+      // 对于无标签的分类，直接获取数据
       else if (!selectedCategory.tags) {
         fetchInitialData();
       }
@@ -118,7 +118,7 @@ export default function HomeScreen() {
     selectCategory,
   ]);
 
-  // 娓呴櫎閿欒鐘舵€佺殑閫昏緫
+  // 清除错误状态的逻辑
   useEffect(() => {
     if (apiConfigStatus.needsConfiguration && error) {
       clearError();
@@ -186,23 +186,23 @@ export default function HomeScreen() {
     return <ActivityIndicator style={{ marginVertical: 20 }} size="large" />;
   };
 
-  // 妫€鏌ユ槸鍚﹂渶瑕佹樉绀篈PI閰嶇疆鎻愮ず
+  // 检查是否需要显示API配置提示
   const shouldShowApiConfig = apiConfigStatus.needsConfiguration && selectedCategory && !selectedCategory.tags;
 
-  // TV绔拰骞虫澘绔殑椤堕儴瀵艰埅
+  // TV端和平板端的顶部导航
   const renderHeader = () => {
     if (deviceType === "mobile") {
-      // 绉诲姩绔笉鏄剧ず椤堕儴瀵艰埅锛屼娇鐢ㄥ簳閮═ab瀵艰埅
+      // 移动端不显示顶部导航，使用底部Tab导航
       return null;
     }
 
     return (
       <View style={dynamicStyles.headerContainer}>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <ThemedText style={dynamicStyles.headerTitle}>棣栭〉</ThemedText>
+          <ThemedText style={dynamicStyles.headerTitle}>首页</ThemedText>
           <Pressable android_ripple={Platform.isTV || deviceType !== 'tv'? { color: 'transparent' } : { color: Colors.dark.link }} style={{ marginLeft: 20 }} onPress={() => router.push("/live")}>
             {({ focused }) => (
-              <ThemedText style={[dynamicStyles.headerTitle, { color: focused ? "white" : "grey" }]}>鐩存挱</ThemedText>
+              <ThemedText style={[dynamicStyles.headerTitle, { color: focused ? "white" : "grey" }]}>直播</ThemedText>
             )}
           </Pressable>
         </View>
@@ -230,7 +230,7 @@ export default function HomeScreen() {
     );
   };
 
-  // 鍔ㄦ€佹牱寮?
+  // 动态样式
   const dynamicStyles = StyleSheet.create({
     container: {
       flex: 1,
@@ -266,7 +266,7 @@ export default function HomeScreen() {
       paddingHorizontal: deviceType === "tv" ? spacing / 4 : spacing / 2,
       paddingVertical: spacing / 2,
       borderRadius: deviceType === "mobile" ? 6 : 8,
-      marginHorizontal: deviceType === "tv" ? spacing / 4 : spacing / 2, // TV绔娇鐢ㄦ洿灏忕殑闂磋窛
+      marginHorizontal: deviceType === "tv" ? spacing / 4 : spacing / 2, // TV端使用更小的间距
     },
     categoryText: {
       fontSize: deviceType === "mobile" ? 14 : 16,
@@ -279,13 +279,13 @@ export default function HomeScreen() {
 
   const content = (
     <ThemedView style={[commonStyles.container, dynamicStyles.container]}>
-      {/* 鐘舵€佹爮 */}
+      {/* 状态栏 */}
       {deviceType === "mobile" && <StatusBar barStyle="light-content" />}
 
-      {/* 椤堕儴瀵艰埅 */}
+      {/* 顶部导航 */}
       {renderHeader()}
 
-      {/* 鍒嗙被閫夋嫨鍣?*/}
+      {/* 分类选择器 */}
       <View style={dynamicStyles.categoryContainer}>
         <FlatList
           data={categories}
@@ -297,7 +297,7 @@ export default function HomeScreen() {
         />
       </View>
 
-      {/* 瀛愬垎绫绘爣绛?*/}
+      {/* 子分类标签 */}
       {selectedCategory && selectedCategory.tags && (
         <View style={dynamicStyles.categoryContainer}>
           <FlatList
@@ -324,7 +324,7 @@ export default function HomeScreen() {
         </View>
       )}
 
-      {/* 鍐呭缃戞牸 */}
+      {/* 内容网格 */}
       {shouldShowApiConfig ? (
         <View style={commonStyles.center}>
           <ThemedText type="subtitle" style={{ padding: spacing, textAlign: "center" }}>
@@ -335,7 +335,7 @@ export default function HomeScreen() {
         <View style={commonStyles.center}>
           <ActivityIndicator size="large" />
           <ThemedText type="subtitle" style={{ padding: spacing, textAlign: "center" }}>
-            姝ｅ湪楠岃瘉鏈嶅姟鍣ㄩ厤缃?..
+            正在验证服务器配置...
           </ThemedText>
         </View>
       ) : apiConfigStatus.error && !apiConfigStatus.isValid ? (
@@ -364,7 +364,7 @@ export default function HomeScreen() {
             error={error}
             onEndReached={loadMoreData}
             loadMoreThreshold={LOAD_MORE_THRESHOLD}
-            emptyMessage={selectedCategory?.tags ? "璇烽€夋嫨涓€涓瓙鍒嗙被" : "璇ュ垎绫讳笅鏆傛棤鍐呭"}
+            emptyMessage={selectedCategory?.tags ? "请选择一个子分类" : "该分类下暂无内容"}
             ListFooterComponent={renderFooter}
           />
         </Animated.View>
@@ -372,11 +372,10 @@ export default function HomeScreen() {
     </ThemedView>
   );
 
-  // 鏍规嵁璁惧绫诲瀷鍐冲畾鏄惁鍖呰鍦ㄥ搷搴斿紡瀵艰埅涓?
+  // 根据设备类型决定是否包装在响应式导航中
   if (deviceType === "tv") {
     return content;
   }
 
   return <ResponsiveNavigation>{content}</ResponsiveNavigation>;
 }
-

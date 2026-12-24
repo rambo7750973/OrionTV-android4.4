@@ -20,12 +20,12 @@ interface VideoCardProps extends React.ComponentProps<typeof TouchableOpacity> {
   year?: string;
   rate?: string;
   sourceName?: string;
-  progress?: number; // 鎾斁杩涘害锛?-1涔嬮棿鐨勫皬鏁?
-  playTime?: number; // 鎾斁鏃堕棿 in ms
-  episodeIndex?: number; // 鍓ч泦绱㈠紩
-  totalEpisodes?: number; // 鎬婚泦鏁?
+  progress?: number; // 播放进度，0-1之间的小数
+  playTime?: number; // 播放时间 in ms
+  episodeIndex?: number; // 剧集索引
+  totalEpisodes?: number; // 总集数
   onFocus?: () => void;
-  onRecordDeleted?: () => void; // 娣诲姞鍥炶皟灞炴€?
+  onRecordDeleted?: () => void; // 添加回调属性
   api: API;
 }
 
@@ -65,7 +65,7 @@ const ResponsiveVideoCard = forwardRef<View, VideoCardProps>(
         longPressTriggered.current = false;
         return;
       }
-      // 濡傛灉鏈夋挱鏀捐繘搴︼紝鐩存帴杞埌鎾斁椤甸潰
+      // 如果有播放进度，直接转到播放页面
       if (progress !== undefined && episodeIndex !== undefined) {
         router.push({
           pathname: "/play",
@@ -107,7 +107,7 @@ const ResponsiveVideoCard = forwardRef<View, VideoCardProps>(
       Animated.timing(fadeAnim, {
         toValue: 1,
         duration: DeviceUtils.getAnimationDuration(400),
-        delay: Math.random() * 200, // 闅忔満寤惰繜鍒涘缓浜ら敊鏁堟灉
+        delay: Math.random() * 200, // 随机延迟创建交错效果
         useNativeDriver: true,
       }).start();
     }, [fadeAnim]);
@@ -119,13 +119,13 @@ const ResponsiveVideoCard = forwardRef<View, VideoCardProps>(
       longPressTriggered.current = true;
 
       // Show confirmation dialog to delete play record
-      Alert.alert("鍒犻櫎瑙傜湅璁板綍", `纭畾瑕佸垹闄?${title}"鐨勮鐪嬭褰曞悧锛焋, [
+      Alert.alert("删除观看记录", `确定要删除"${title}"的观看记录吗？`, [
         {
-          text: "鍙栨秷",
+          text: "取消",
           style: "cancel",
         },
         {
-          text: "鍒犻櫎",
+          text: "删除",
           style: "destructive",
           onPress: async () => {
             try {
@@ -136,20 +136,20 @@ const ResponsiveVideoCard = forwardRef<View, VideoCardProps>(
               if (onRecordDeleted) {
                 onRecordDeleted();
               }
-              // 濡傛灉娌℃湁鍥炶皟鍑芥暟锛屽垯浣跨敤瀵艰埅鍒锋柊浣滀负澶囬€夋柟妗?
+              // 如果没有回调函数，则使用导航刷新作为备选方案
               else if (router.canGoBack()) {
                 router.replace("/");
               }
             } catch (error) {
               logger.info("Failed to delete play record:", error);
-              Alert.alert("閿欒", "鍒犻櫎瑙傜湅璁板綍澶辫触锛岃閲嶈瘯");
+              Alert.alert("错误", "删除观看记录失败，请重试");
             }
           },
         },
       ]);
     };
 
-    // 鏄惁鏄户缁鐪嬬殑瑙嗛
+    // 是否是继续观看的视频
     const isContinueWatching = progress !== undefined && progress > 0 && progress < 1;
 
     // Dynamic styles based on device type
@@ -217,13 +217,13 @@ const ResponsiveVideoCard = forwardRef<View, VideoCardProps>(
                 {isContinueWatching && (
                   <View style={dynamicStyles.continueWatchingBadge}>
                     <Play size={responsiveConfig.deviceType === 'tv' ? 16 : 12} color="#ffffff" fill="#ffffff" />
-                    <ThemedText style={dynamicStyles.continueWatchingText}>缁х画瑙傜湅</ThemedText>
+                    <ThemedText style={dynamicStyles.continueWatchingText}>继续观看</ThemedText>
                   </View>
                 )}
               </View>
             )}
 
-            {/* 杩涘害鏉?*/}
+            {/* 进度条 */}
             {isContinueWatching && (
               <View style={styles.progressContainer}>
                 <View style={[styles.progressBar, { width: `${(progress || 0) * 100}%` }]} />
@@ -277,7 +277,7 @@ const ResponsiveVideoCard = forwardRef<View, VideoCardProps>(
                 <ThemedText style={[styles.continueLabel, { 
                   fontSize: responsiveConfig.deviceType === 'mobile' ? 10 : 12 
                 }]}>
-                  绗瑊episodeIndex! + 1}闆?宸茶鐪?{Math.round((progress || 0) * 100)}%
+                  第{episodeIndex! + 1}集 已观看 {Math.round((progress || 0) * 100)}%
                 </ThemedText>
               </View>
             )}
