@@ -1,6 +1,6 @@
-// UpdateService.ts
-import * as FileSystem from 'expo-file-system';
-import * as IntentLauncher from 'expo-intent-launcher';
+﻿// UpdateService.ts
+import * as FileSystem from '@/services/fileSystemCompat';
+import * as IntentLauncher from '@/services/intentLauncherCompat';
 // import * as Device from 'expo-device';
 import Toast from 'react-native-toast-message';
 import { version as currentVersion } from '../package.json';
@@ -16,7 +16,7 @@ interface VersionInfo {
 }
 
 /**
- * 只在 Android 平台使用的常量（iOS 不会走到下载/安装流程）
+ * 鍙湪 Android 骞冲彴浣跨敤鐨勫父閲忥紙iOS 涓嶄細璧板埌涓嬭浇/瀹夎娴佺▼锛?
  */
 const ANDROID_MIME_TYPE = 'application/vnd.android.package-archive';
 
@@ -30,7 +30,7 @@ class UpdateService {
   }
 
   /** --------------------------------------------------------------
-   *  1️⃣ 远程版本检查（保持不变，只是把 fetch 包装成 async/await）
+   *  1锔忊儯 杩滅▼鐗堟湰妫€鏌ワ紙淇濇寔涓嶅彉锛屽彧鏄妸 fetch 鍖呰鎴?async/await锛?
    * --------------------------------------------------------------- */
   async checkVersion(): Promise<VersionInfo> {
     const maxRetries = 3;
@@ -56,21 +56,21 @@ class UpdateService {
         if (attempt === maxRetries) {
           Toast.show({
             type: 'error',
-            text1: '检查更新失败',
-            text2: '无法获取版本信息，请检查网络',
+            text1: '妫€鏌ユ洿鏂板け璐?,
+            text2: '鏃犳硶鑾峰彇鐗堟湰淇℃伅锛岃妫€鏌ョ綉缁?,
           });
           throw e;
         }
-        // 指数退避
+        // 鎸囨暟閫€閬?
         await new Promise(r => setTimeout(r, 2_000 * attempt));
       }
     }
-    // 这句永远走不到，仅为 TypeScript 报错
+    // 杩欏彞姘歌繙璧颁笉鍒帮紝浠呬负 TypeScript 鎶ラ敊
     throw new Error('Unexpected');
   }
 
   /** --------------------------------------------------------------
-   *  2️⃣ 清理旧的 APK 文件（使用 expo-file-system 的 API）
+   *  2锔忊儯 娓呯悊鏃х殑 APK 鏂囦欢锛堜娇鐢?expo-file-system 鐨?API锛?
    * --------------------------------------------------------------- */
   private async cleanOldApkFiles(): Promise<void> {
     try {
@@ -86,10 +86,10 @@ class UpdateService {
       const sorted = apkFiles.sort((a, b) => {
         const numA = parseInt(a.replace(/[^0-9]/g, ''), 10);
         const numB = parseInt(b.replace(/[^0-9]/g, ''), 10);
-        return numB - numA; // 倒序（最新在前）
+        return numB - numA; // 鍊掑簭锛堟渶鏂板湪鍓嶏級
       });
 
-      const stale = sorted.slice(2); // 保留最新的两个
+      const stale = sorted.slice(2); // 淇濈暀鏈€鏂扮殑涓や釜
       for (const file of stale) {
         const path = `${dirUri}${file}`;
         try {
@@ -105,7 +105,7 @@ class UpdateService {
   }
 
   /** --------------------------------------------------------------
-   *  3️⃣ 下载 APK（使用 expo-file-system 的下载 API）
+   *  3锔忊儯 涓嬭浇 APK锛堜娇鐢?expo-file-system 鐨勪笅杞?API锛?
    * --------------------------------------------------------------- */
   async downloadApk(
     url: string,
@@ -120,13 +120,13 @@ class UpdateService {
         const fileName = `OrionTV_v${timestamp}.apk`;
         const fileUri = `${FileSystem.documentDirectory}${fileName}`;
 
-        // expo-file-system 把下载进度回调参数统一为 `{totalBytesWritten, totalBytesExpectedToWrite}`
+        // expo-file-system 鎶婁笅杞借繘搴﹀洖璋冨弬鏁扮粺涓€涓?`{totalBytesWritten, totalBytesExpectedToWrite}`
         const downloadResumable = FileSystem.createDownloadResumable(
           url,
           fileUri,
           {
-            // Android 需要在 AndroidManifest 中声明 INTERNET、WRITE_EXTERNAL_STORAGE (API 33+ 使用 MANAGE_EXTERNAL_STORAGE)
-            // 这里不使用系统下载管理器，因为我们想自己控制进度回调。
+            // Android 闇€瑕佸湪 AndroidManifest 涓０鏄?INTERNET銆乄RITE_EXTERNAL_STORAGE (API 33+ 浣跨敤 MANAGE_EXTERNAL_STORAGE)
+            // 杩欓噷涓嶄娇鐢ㄧ郴缁熶笅杞界鐞嗗櫒锛屽洜涓烘垜浠兂鑷繁鎺у埗杩涘害鍥炶皟銆?
           },
           progress => {
             if (onProgress && progress.totalBytesExpectedToWrite) {
@@ -150,33 +150,33 @@ class UpdateService {
         if (attempt === maxRetries) {
           Toast.show({
             type: 'error',
-            text1: '下载失败',
-            text2: 'APK 下载出现错误，请检查网络',
+            text1: '涓嬭浇澶辫触',
+            text2: 'APK 涓嬭浇鍑虹幇閿欒锛岃妫€鏌ョ綉缁?,
           });
           throw e;
         }
-        // 指数退避
+        // 鎸囨暟閫€閬?
         await new Promise(r => setTimeout(r, 3_000 * attempt));
       }
     }
-    // 同上，理论不会到这里
+    // 鍚屼笂锛岀悊璁轰笉浼氬埌杩欓噷
     throw new Error('Download failed');
   }
 
   /** --------------------------------------------------------------
-   *  4️⃣ 安装 APK（只在 Android 可用，使用 expo-intent-launcher）
+   *  4锔忊儯 瀹夎 APK锛堝彧鍦?Android 鍙敤锛屼娇鐢?expo-intent-launcher锛?
    * --------------------------------------------------------------- */
   async installApk(fileUri: string): Promise<void> {
-    // ① 先确认文件存在
+    // 鈶?鍏堢‘璁ゆ枃浠跺瓨鍦?
     const exists = await FileSystem.getInfoAsync(fileUri);
     if (!exists.exists) {
       throw new Error(`APK not found at ${fileUri}`);
     }
 
-    // ② 把 file:// 转成 content://，Expo‑FileSystem 已经实现了 FileProvider
+    // 鈶?鎶?file:// 杞垚 content://锛孍xpo鈥慒ileSystem 宸茬粡瀹炵幇浜?FileProvider
     const contentUri = await FileSystem.getContentUriAsync(fileUri);
 
-    // ③ 只在 Android 里执行
+    // 鈶?鍙湪 Android 閲屾墽琛?
     if (Platform.OS === 'android') {
       try {
         // FLAG_ACTIVITY_NEW_TASK = 0x10000000 (1)
@@ -184,46 +184,46 @@ class UpdateService {
         const flags = 1 | 0x00000010;   // 1 | 16
 
         await IntentLauncher.startActivityAsync('android.intent.action.VIEW', {
-          data: contentUri,          // 必须是 content://
+          data: contentUri,          // 蹇呴』鏄?content://
           type: ANDROID_MIME_TYPE,   // application/vnd.android.package-archive
           flags,
         });
       } catch (e: any) {
-        // 统一错误提示
+        // 缁熶竴閿欒鎻愮ず
         if (e.message?.includes('Activity not found')) {
           Toast.show({
             type: 'error',
-            text1: '安装失败',
-            text2: '系统没有找到可以打开 APK 的应用，请检查系统设置',
+            text1: '瀹夎澶辫触',
+            text2: '绯荤粺娌℃湁鎵惧埌鍙互鎵撳紑 APK 鐨勫簲鐢紝璇锋鏌ョ郴缁熻缃?,
           });
         } else if (e.message?.includes('permission')) {
           Toast.show({
             type: 'error',
-            text1: '安装失败',
-            text2: '请在设置里允许“未知来源”安装',
+            text1: '瀹夎澶辫触',
+            text2: '璇峰湪璁剧疆閲屽厑璁糕€滄湭鐭ユ潵婧愨€濆畨瑁?,
           });
         } else {
           Toast.show({
             type: 'error',
-            text1: '安装失败',
-            text2: '未知错误，请稍后重试',
+            text1: '瀹夎澶辫触',
+            text2: '鏈煡閿欒锛岃绋嶅悗閲嶈瘯',
           });
         }
         throw e;
       }
     } else {
-      // iOS 设备不支持直接安装 APK
+      // iOS 璁惧涓嶆敮鎸佺洿鎺ュ畨瑁?APK
       Toast.show({
         type: 'error',
-        text1: '安装失败',
-        text2: 'iOS 设备无法直接安装 APK',
+        text1: '瀹夎澶辫触',
+        text2: 'iOS 璁惧鏃犳硶鐩存帴瀹夎 APK',
       });
       throw new Error('APK install not supported on iOS');
     }
   }
 
   /** --------------------------------------------------------------
-   *  5️⃣ 版本比对工具（保持原来的实现）
+   *  5锔忊儯 鐗堟湰姣斿宸ュ叿锛堜繚鎸佸師鏉ョ殑瀹炵幇锛?
    * --------------------------------------------------------------- */
   compareVersions(v1: string, v2: string): number {
     const p1 = v1.split('.').map(Number);
@@ -244,5 +244,6 @@ class UpdateService {
   }
 }
 
-/* 单例导出 */
+/* 鍗曚緥瀵煎嚭 */
 export default UpdateService.getInstance();
+

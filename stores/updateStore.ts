@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+﻿import create from 'zustand';
 import updateService from '../services/updateService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Toast from 'react-native-toast-message';
@@ -7,7 +7,7 @@ import Logger from '@/utils/Logger';
 const logger = Logger.withTag('UpdateStore');
 
 interface UpdateState {
-  // 状态
+  // 鐘舵€?
   updateAvailable: boolean;
   currentVersion: string;
   remoteVersion: string;
@@ -19,9 +19,9 @@ interface UpdateState {
   lastCheckTime: number;
   skipVersion: string | null;
   showUpdateModal: boolean;
-  isLatestVersion: boolean; // 新增：是否已是最新版本
+  isLatestVersion: boolean; // 鏂板锛氭槸鍚﹀凡鏄渶鏂扮増鏈?
   
-  // 操作
+  // 鎿嶄綔
   checkForUpdate: (silent?: boolean) => Promise<void>;
   startDownload: () => Promise<void>;
   installUpdate: () => Promise<void>;
@@ -36,7 +36,7 @@ const STORAGE_KEYS = {
 };
 
 export const useUpdateStore = create<UpdateState>((set, get) => ({
-  // 初始状态
+  // 鍒濆鐘舵€?
   updateAvailable: false,
   currentVersion: updateService.getCurrentVersion(),
   remoteVersion: '',
@@ -48,23 +48,23 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
   lastCheckTime: 0,
   skipVersion: null,
   showUpdateModal: false,
-  isLatestVersion: false, // 新增：初始为false
+  isLatestVersion: false, // 鏂板锛氬垵濮嬩负false
 
-  // 检查更新
+  // 妫€鏌ユ洿鏂?
   checkForUpdate: async (silent = false) => {
     try {
       set({ error: null, isLatestVersion: false });
 
-      // 获取跳过的版本
+      // 鑾峰彇璺宠繃鐨勭増鏈?
       const skipVersion = await AsyncStorage.getItem(STORAGE_KEYS.SKIP_VERSION);
       
       const versionInfo = await updateService.checkVersion();
       const isUpdateAvailable = updateService.isUpdateAvailable(versionInfo.version);
       
-      // 如果有更新且不是要跳过的版本
+      // 濡傛灉鏈夋洿鏂颁笖涓嶆槸瑕佽烦杩囩殑鐗堟湰
       const shouldShowUpdate = isUpdateAvailable && versionInfo.version !== skipVersion;
 
-      // 检查是否已经是最新版本
+      // 妫€鏌ユ槸鍚﹀凡缁忔槸鏈€鏂扮増鏈?
       const isLatest = !isUpdateAvailable;
 
       set({
@@ -77,37 +77,37 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
         isLatestVersion: isLatest,
       });
 
-      // 如果是手动检查且已是最新版本，显示提示
+      // 濡傛灉鏄墜鍔ㄦ鏌ヤ笖宸叉槸鏈€鏂扮増鏈紝鏄剧ず鎻愮ず
       if (!silent && isLatest) {
         Toast.show({
           type: 'success',
-          text1: '已是最新版本',
-          text2: `当前版本 v${updateService.getCurrentVersion()} 已是最新版本`,
+          text1: '宸叉槸鏈€鏂扮増鏈?,
+          text2: `褰撳墠鐗堟湰 v${updateService.getCurrentVersion()} 宸叉槸鏈€鏂扮増鏈琡,
           visibilityTime: 3000,
         });
       }
 
-      // 保存最后检查时间
+      // 淇濆瓨鏈€鍚庢鏌ユ椂闂?
       await AsyncStorage.setItem(
         STORAGE_KEYS.LAST_CHECK_TIME,
         Date.now().toString()
       );
     } catch (error) {
-      // console.info('检查更新失败:', error);
+      // console.info('妫€鏌ユ洿鏂板け璐?', error);
       set({ 
-        error: error instanceof Error ? error.message : '检查更新失败',
+        error: error instanceof Error ? error.message : '妫€鏌ユ洿鏂板け璐?,
         updateAvailable: false,
         isLatestVersion: false,
       });
     }
   },
 
-  // 开始下载
+  // 寮€濮嬩笅杞?
   startDownload: async () => {
     const { downloadUrl } = get();
     
     if (!downloadUrl) {
-      set({ error: '下载地址无效' });
+      set({ error: '涓嬭浇鍦板潃鏃犳晥' });
       return;
     }
 
@@ -131,42 +131,42 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
         downloadProgress: 100,
       });
     } catch (error) {
-      // console.info('下载失败:', error);
+      // console.info('涓嬭浇澶辫触:', error);
       set({ 
         downloading: false,
         downloadProgress: 0,
-        error: error instanceof Error ? error.message : '下载失败',
+        error: error instanceof Error ? error.message : '涓嬭浇澶辫触',
       });
     }
   },
 
-  // 安装更新
+  // 瀹夎鏇存柊
   installUpdate: async () => {
     const { downloadedPath } = get();
     
     if (!downloadedPath) {
-      set({ error: '安装文件不存在' });
+      set({ error: '瀹夎鏂囦欢涓嶅瓨鍦? });
       return;
     }
 
     try {
       await updateService.installApk(downloadedPath);
-      // 安装开始后，关闭弹窗
+      // 瀹夎寮€濮嬪悗锛屽叧闂脊绐?
       set({ showUpdateModal: false });
     } catch (error) {
-      logger.error('安装失败:', error);
+      logger.error('瀹夎澶辫触:', error);
       set({ 
-        error: error instanceof Error ? error.message : '安装失败',
+        error: error instanceof Error ? error.message : '瀹夎澶辫触',
       });
     }
   },
 
-  // 设置显示更新弹窗
+  // 璁剧疆鏄剧ず鏇存柊寮圭獥
   setShowUpdateModal: (show: boolean) => {
     set({ showUpdateModal: show });
   },
 
-  // 跳过此版本
+  // 璺宠繃姝ょ増鏈?
   skipThisVersion: async () => {
     const { remoteVersion } = get();
     
@@ -179,7 +179,7 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
     }
   },
 
-  // 重置状态
+  // 閲嶇疆鐘舵€?
   reset: () => {
     set({
       downloading: false,
@@ -187,12 +187,12 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
       downloadedPath: null,
       error: null,
       showUpdateModal: false,
-      isLatestVersion: false, // 重置时也要重置这个状态
+      isLatestVersion: false, // 閲嶇疆鏃朵篃瑕侀噸缃繖涓姸鎬?
     });
   },
 }));
 
-// 初始化时加载存储的数据
+// 鍒濆鍖栨椂鍔犺浇瀛樺偍鐨勬暟鎹?
 export const initUpdateStore = async () => {
   try {
     const lastCheckTime = await AsyncStorage.getItem(STORAGE_KEYS.LAST_CHECK_TIME);
@@ -203,6 +203,6 @@ export const initUpdateStore = async () => {
       skipVersion: skipVersion || null,
     });
   } catch (error) {
-    logger.error('初始化更新存储失败:', error);
+    logger.error('鍒濆鍖栨洿鏂板瓨鍌ㄥけ璐?', error);
   }
 };

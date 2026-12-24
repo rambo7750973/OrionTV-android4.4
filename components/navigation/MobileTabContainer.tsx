@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, Text, Platform } from 'react-native';
-import { useRouter, usePathname } from 'expo-router';
+import { useRouter, usePathname } from '@/hooks/useCompatRouter';
 import { Home, Search, Heart, Settings, Tv } from 'lucide-react-native';
 import { Colors } from '@/constants/Colors';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
@@ -14,11 +14,11 @@ interface TabItem {
 }
 
 const tabs: TabItem[] = [
-  { key: 'home', label: '首页', icon: Home, route: '/' },
-  { key: 'search', label: '搜索', icon: Search, route: '/search' },
-  { key: 'live', label: '直播', icon: Tv, route: '/live' },
-  { key: 'favorites', label: '收藏', icon: Heart, route: '/favorites' },
-  { key: 'settings', label: '设置', icon: Settings, route: '/settings' },
+  { key: 'home', label: '棣栭〉', icon: Home, route: '/' },
+  { key: 'search', label: '鎼滅储', icon: Search, route: '/search' },
+  { key: 'live', label: '鐩存挱', icon: Tv, route: '/live' },
+  { key: 'favorites', label: '鏀惰棌', icon: Heart, route: '/favorites' },
+  { key: 'settings', label: '璁剧疆', icon: Settings, route: '/settings' },
 ];
 
 interface MobileTabContainerProps {
@@ -30,7 +30,7 @@ const MobileTabContainer: React.FC<MobileTabContainerProps> = ({ children }) => 
   const pathname = usePathname();
   const { spacing, deviceType } = useResponsiveLayout();
   
-  // 在手机端过滤掉直播 tab
+  // 鍦ㄦ墜鏈虹杩囨护鎺夌洿鎾?tab
   const filteredTabs = tabs.filter(tab => 
     deviceType !== 'mobile' || tab.key !== 'live'
   );
@@ -53,12 +53,12 @@ const MobileTabContainer: React.FC<MobileTabContainerProps> = ({ children }) => 
 
   return (
     <View style={dynamicStyles.container}>
-      {/* 内容区域 */}
+      {/* 鍐呭鍖哄煙 */}
       <View style={dynamicStyles.content}>
         {children}
       </View>
       
-      {/* 底部导航栏 */}
+      {/* 搴曢儴瀵艰埅鏍?*/}
       <View style={dynamicStyles.tabBar}>
         {filteredTabs.map((tab) => {
           const isActive = isTabActive(tab.route);

@@ -1,18 +1,17 @@
-﻿name: Build Android APK
+﻿name: Build Android APK (Legacy Android 4.4)
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - master
-      - main
+      - legacy-android4.4
 
 permissions:
   contents: write
 
 jobs:
   direct_build:
-    name: Build Android APK (Android 4.4+)
+    name: Build Android APK (Android 4.4+ / API 19)
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -21,53 +20,69 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: 18
+          node-version: 16
           cache: "yarn"
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: yarn install --frozen-lockfile || yarn install
 
       - name: Get version from package.json
         id: package-version
-        run: echo "version=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
+        run: echo "version=$(node -p \"require('./package.json').version\")" >> $GITHUB_OUTPUT
 
       - name: Setup JDK
         uses: actions/setup-java@v3
         with:
           distribution: "zulu"
-          java-version: "17"
+          java-version: "8"
 
-      - name: Prebuild TV App
-        run: yarn prebuild:ci
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: |
+          sdkmanager "platform-tools" "platforms;android-29" "build-tools;29.0.3" "ndk;21.4.7075529"
+
+      - name: Verify android project exists
+        run: |
+          if [ ! -d "android" ]; then
+            echo "ERROR: legacy branch requires a committed RN 0.63 android/ project."
+            echo "This repo currently has no android/ native project in git (it was generated via Expo prebuild before)."
+            exit 1
+          fi
 
       - name: Patch Android project for Android 4.4 (API 19)
         run: node scripts/patch-android44.js
 
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
+
       - name: Build APK
-        run: cd android && ./gradlew assembleRelease -x lintVitalRelease -x lintVitalAnalyzeRelease
+        run: cd android && ./gradlew assembleRelease
 
       - name: Rename APK file
         run: |
           mkdir -p artifacts
-          cp android/app/build/outputs/apk/release/app-release.apk artifacts/orionTV-android4.4-v${{ steps.package-version.outputs.version }}.apk
+          APK=$(find android/app/build/outputs/apk -name "*.apk" | head -n 1)
+          cp "$APK" artifacts/orionTV-legacy-android4.4-v${{ steps.package-version.outputs.version }}.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: orionTV-android4.4-v${{ steps.package-version.outputs.version }}
-          path: artifacts/orionTV-android4.4-v${{ steps.package-version.outputs.version }}.apk
+          name: orionTV-legacy-android4.4-v${{ steps.package-version.outputs.version }}
+          path: artifacts/orionTV-legacy-android4.4-v${{ steps.package-version.outputs.version }}.apk
 
       - name: Create Release and Upload APK
         if: github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.package-version.outputs.version }}-android4.4
-          name: Release v${{ steps.package-version.outputs.version }} (Android 4.4+)
+          tag_name: v${{ steps.package-version.outputs.version }}-android4.4-legacy
+          name: Release v${{ steps.package-version.outputs.version }} (Android 4.4+ Legacy)
           body: |
-            Automated release for version v${{ steps.package-version.outputs.version }}.
-            Target: Android 4.4+ (API 19+) TV boxes.
+            Legacy build for Android 4.4+ (API 19+) TV boxes.
+            Based on RN 0.63 tvos fork. Some features may be limited.
           draft: false
-          prerelease: false
-          files: artifacts/orionTV-android4.4-v${{ steps.package-version.outputs.version }}.apk
+          prerelease: true
+          files: artifacts/orionTV-legacy-android4.4-v${{ steps.package-version.outputs.version }}.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

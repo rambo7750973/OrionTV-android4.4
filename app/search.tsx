@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+﻿import React, { useState, useRef, useEffect } from "react";
 import { View, TextInput, StyleSheet, Alert, Keyboard, TouchableOpacity } from "react-native";
 import { ThemedView } from "@/components/ThemedView";
 import { ThemedText } from "@/components/ThemedText";
@@ -10,7 +10,7 @@ import { StyledButton } from "@/components/StyledButton";
 import { useRemoteControlStore } from "@/stores/remoteControlStore";
 import { RemoteControlModal } from "@/components/RemoteControlModal";
 import { useSettingsStore } from "@/stores/settingsStore";
-import { useRouter } from "expo-router";
+import { useRouter } from '@/hooks/useCompatRouter';
 import { Colors } from "@/constants/Colors";
 import CustomScrollView from "@/components/CustomScrollView";
 import { useResponsiveLayout } from "@/hooks/useResponsiveLayout";
@@ -33,7 +33,7 @@ export default function SearchScreen() {
   const { remoteInputEnabled } = useSettingsStore();
   const router = useRouter();
 
-  // 响应式布局配置
+  // 鍝嶅簲寮忓竷灞€閰嶇疆
   const responsiveConfig = useResponsiveLayout();
   const commonStyles = getCommonResponsiveStyles(responsiveConfig);
   const { deviceType, spacing } = responsiveConfig;
@@ -71,10 +71,10 @@ export default function SearchScreen() {
       if (response.results.length > 0) {
         setResults(response.results);
       } else {
-        setError("没有找到相关内容");
+        setError("娌℃湁鎵惧埌鐩稿叧鍐呭");
       }
     } catch (err) {
-      setError("搜索失败，请稍后重试。");
+      setError("鎼滅储澶辫触锛岃绋嶅悗閲嶈瘯銆?);
       logger.info("Search failed:", err);
     } finally {
       setLoading(false);
@@ -85,9 +85,9 @@ export default function SearchScreen() {
 
   const handleQrPress = () => {
     if (!remoteInputEnabled) {
-      Alert.alert("远程输入未启用", "请先在设置页面中启用远程输入功能", [
-        { text: "取消", style: "cancel" },
-        { text: "去设置", onPress: () => router.push("/settings") },
+      Alert.alert("杩滅▼杈撳叆鏈惎鐢?, "璇峰厛鍦ㄨ缃〉闈腑鍚敤杩滅▼杈撳叆鍔熻兘", [
+        { text: "鍙栨秷", style: "cancel" },
+        { text: "鍘昏缃?, onPress: () => router.push("/settings") },
       ]);
       return;
     }
@@ -106,7 +106,7 @@ export default function SearchScreen() {
     />
   );
 
-  // 动态样式
+  // 鍔ㄦ€佹牱寮?
   const dynamicStyles = createResponsiveStyles(deviceType, spacing);
 
   const renderSearchContent = () => (
@@ -125,7 +125,7 @@ export default function SearchScreen() {
           <TextInput
             ref={textInputRef}
             style={dynamicStyles.input}
-            placeholder="搜索电影、剧集..."
+            placeholder="鎼滅储鐢靛奖銆佸墽闆?.."
             placeholderTextColor="#888"
             value={keyword}
             onChangeText={setKeyword}
@@ -157,7 +157,7 @@ export default function SearchScreen() {
           renderItem={renderItem}
           loading={loading}
           error={error}
-          emptyMessage="输入关键词开始搜索"
+          emptyMessage="杈撳叆鍏抽敭璇嶅紑濮嬫悳绱?
         />
       )}
       <RemoteControlModal />
@@ -170,14 +170,14 @@ export default function SearchScreen() {
     </ThemedView>
   );
 
-  // 根据设备类型决定是否包装在响应式导航中
+  // 鏍规嵁璁惧绫诲瀷鍐冲畾鏄惁鍖呰鍦ㄥ搷搴斿紡瀵艰埅涓?
   if (deviceType === 'tv') {
     return content;
   }
 
   return (
     <ResponsiveNavigation>
-      <ResponsiveHeader title="搜索" showBackButton />
+      <ResponsiveHeader title="鎼滅储" showBackButton />
       {content}
     </ResponsiveNavigation>
   );
@@ -237,3 +237,4 @@ const createResponsiveStyles = (deviceType: string, spacing: number) => {
     },
   });
 };
+

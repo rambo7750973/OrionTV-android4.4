@@ -1,6 +1,6 @@
-import React from 'react';
+﻿import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
-import { useRouter, usePathname } from 'expo-router';
+import { useRouter, usePathname } from '@/hooks/useCompatRouter';
 import { Home, Heart, Search, Settings, Tv } from 'lucide-react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
@@ -16,31 +16,31 @@ interface NavigationItem {
 const navigationItems: NavigationItem[] = [
   {
     name: 'home',
-    label: '首页',
+    label: '棣栭〉',
     icon: Home,
     route: '/',
   },
   {
     name: 'live',
-    label: '直播',
+    label: '鐩存挱',
     icon: Tv,
     route: '/live',
   },
   {
     name: 'search',
-    label: '搜索',
+    label: '鎼滅储',
     icon: Search,
     route: '/search',
   },
   {
     name: 'favorites',
-    label: '收藏',
+    label: '鏀惰棌',
     icon: Heart,
     route: '/favorites',
   },
   {
     name: 'settings',
-    label: '设置',
+    label: '璁剧疆',
     icon: Settings,
     route: '/settings',
   },
@@ -62,7 +62,7 @@ export const MobileBottomNavigation: React.FC<MobileBottomNavigationProps> = ({
     return null;
   }
 
-  // 在手机端过滤掉直播 tab
+  // 鍦ㄦ墜鏈虹杩囨护鎺夌洿鎾?tab
   const filteredNavigationItems = navigationItems.filter(item => 
     responsiveConfig.deviceType !== 'mobile' || item.name !== 'live'
   );

@@ -1,4 +1,4 @@
-import { create } from "zustand";
+﻿import create from 'zustand';
 import { SearchResult, api } from "@/services/api";
 import { getResolutionFromM3U8 } from "@/services/m3u8";
 import { useSettingsStore } from "@/stores/settingsStore";
@@ -19,7 +19,7 @@ interface DetailState {
   allSourcesLoaded: boolean;
   controller: AbortController | null;
   isFavorited: boolean;
-  failedSources: Set<string>; // 记录失败的source列表
+  failedSources: Set<string>; // 璁板綍澶辫触鐨剆ource鍒楄〃
 
   init: (q: string, preferredSource?: string, id?: string) => Promise<void>;
   setDetail: (detail: SearchResultWithResolution) => Promise<void>;
@@ -131,20 +131,20 @@ const useDetailStore = create<DetailState>((set, get) => ({
         
         if (signal.aborted) return;
         
-        // 检查preferred source结果
+        // 妫€鏌referred source缁撴灉
         if (preferredResult.length > 0) {
           logger.info(`[SUCCESS] Preferred source "${preferredSource}" found ${preferredResult.length} results for "${q}"`);
           await processAndSetResults(preferredResult, false);
           set({ loading: false });
         } else {
-          // 降级策略：preferred source失败时立即尝试所有源
+          // 闄嶇骇绛栫暐锛歱referred source澶辫触鏃剁珛鍗冲皾璇曟墍鏈夋簮
           if (preferredSearchError) {
             logger.warn(`[FALLBACK] Preferred source "${preferredSource}" failed with error, trying all sources immediately`);
           } else {
             logger.warn(`[FALLBACK] Preferred source "${preferredSource}" returned 0 results for "${q}", trying all sources immediately`);
           }
           
-          // 立即尝试所有源，不再依赖后台搜索
+          // 绔嬪嵆灏濊瘯鎵€鏈夋簮锛屼笉鍐嶄緷璧栧悗鍙版悳绱?
           const fallbackStart = performance.now();
           logger.info(`[PERF] FALLBACK search (all sources) START - query: "${q}"`);
           
@@ -163,20 +163,20 @@ const useDetailStore = create<DetailState>((set, get) => ({
             } else {
               logger.error(`[ERROR] FALLBACK search found no matching results for "${q}"`);
               set({ 
-                error: `未找到 "${q}" 的播放源，请检查标题或稍后重试`,
+                error: `鏈壘鍒?"${q}" 鐨勬挱鏀炬簮锛岃妫€鏌ユ爣棰樻垨绋嶅悗閲嶈瘯`,
                 loading: false 
               });
             }
           } catch (fallbackError) {
             logger.error(`[ERROR] FALLBACK search FAILED:`, fallbackError);
             set({ 
-              error: `搜索失败：${fallbackError instanceof Error ? fallbackError.message : '网络错误，请稍后重试'}`,
+              error: `鎼滅储澶辫触锛?{fallbackError instanceof Error ? fallbackError.message : '缃戠粶閿欒锛岃绋嶅悗閲嶈瘯'}`,
               loading: false 
             });
           }
         }
         
-        // 后台搜索（如果preferred source成功的话）
+        // 鍚庡彴鎼滅储锛堝鏋減referred source鎴愬姛鐨勮瘽锛?
         if (preferredResult.length > 0) {
           const searchAllStart = performance.now();
           logger.info(`[PERF] API searchVideos (background) START`);
@@ -213,7 +213,7 @@ const useDetailStore = create<DetailState>((set, get) => ({
           if (enabledResources.length === 0) {
             logger.error(`[ERROR] No enabled resources available for search`);
             set({ 
-              error: "没有可用的视频源，请检查设置或联系管理员",
+              error: "娌℃湁鍙敤鐨勮棰戞簮锛岃妫€鏌ヨ缃垨鑱旂郴绠＄悊鍛?,
               loading: false 
             });
             return;
@@ -247,11 +247,11 @@ const useDetailStore = create<DetailState>((set, get) => ({
 
           await Promise.all(searchPromises);
           
-          // 检查是否找到任何结果
+          // 妫€鏌ユ槸鍚︽壘鍒颁换浣曠粨鏋?
           if (totalResults === 0) {
             logger.error(`[ERROR] All sources returned 0 results for "${q}"`);
             set({ 
-              error: `未找到 "${q}" 的播放源，请尝试其他关键词或稍后重试`,
+              error: `鏈壘鍒?"${q}" 鐨勬挱鏀炬簮锛岃灏濊瘯鍏朵粬鍏抽敭璇嶆垨绋嶅悗閲嶈瘯`,
               loading: false 
             });
           } else {
@@ -260,7 +260,7 @@ const useDetailStore = create<DetailState>((set, get) => ({
         } catch (resourceError) {
           logger.error(`[ERROR] Failed to get resources:`, resourceError);
           set({ 
-            error: `获取视频源失败：${resourceError instanceof Error ? resourceError.message : '网络错误，请稍后重试'}`,
+            error: `鑾峰彇瑙嗛婧愬け璐ワ細${resourceError instanceof Error ? resourceError.message : '缃戠粶閿欒锛岃绋嶅悗閲嶈瘯'}`,
             loading: false 
           });
           return;
@@ -270,10 +270,10 @@ const useDetailStore = create<DetailState>((set, get) => ({
       const favoriteCheckStart = performance.now();
       const finalState = get();
       
-      // 最终检查：如果所有搜索都完成但仍然没有结果
+      // 鏈€缁堟鏌ワ細濡傛灉鎵€鏈夋悳绱㈤兘瀹屾垚浣嗕粛鐒舵病鏈夌粨鏋?
       if (finalState.searchResults.length === 0 && !finalState.error) {
         logger.error(`[ERROR] All search attempts completed but no results found for "${q}"`);
-        set({ error: `未找到 "${q}" 的播放源，请检查标题拼写或稍后重试` });
+        set({ error: `鏈壘鍒?"${q}" 鐨勬挱鏀炬簮锛岃妫€鏌ユ爣棰樻嫾鍐欐垨绋嶅悗閲嶈瘯` });
       } else if (finalState.searchResults.length > 0) {
         logger.info(`[SUCCESS] DetailStore.init completed successfully with ${finalState.searchResults.length} sources`);
       }
@@ -298,8 +298,8 @@ const useDetailStore = create<DetailState>((set, get) => ({
     } catch (e) {
       if ((e as Error).name !== "AbortError") {
         logger.error(`[ERROR] DetailStore.init caught unexpected error:`, e);
-        const errorMessage = e instanceof Error ? e.message : "获取数据失败";
-        set({ error: `搜索失败：${errorMessage}` });
+        const errorMessage = e instanceof Error ? e.message : "鑾峰彇鏁版嵁澶辫触";
+        set({ error: `鎼滅储澶辫触锛?{errorMessage}` });
       } else {
         logger.info(`[INFO] DetailStore.init aborted by user`);
       }
@@ -361,7 +361,7 @@ const useDetailStore = create<DetailState>((set, get) => ({
     logger.info(`[SOURCE_SELECTION] Looking for alternative to "${currentSource}" for episode ${episodeIndex + 1}`);
     logger.info(`[SOURCE_SELECTION] Failed sources: [${Array.from(failedSources).join(', ')}]`);
     
-    // 过滤掉当前source和已失败的sources
+    // 杩囨护鎺夊綋鍓峴ource鍜屽凡澶辫触鐨剆ources
     const availableSources = searchResults.filter(result => 
       result.source !== currentSource && 
       !failedSources.has(result.source) &&
@@ -379,12 +379,12 @@ const useDetailStore = create<DetailState>((set, get) => ({
       return null;
     }
     
-    // 优先选择有高分辨率的source
+    // 浼樺厛閫夋嫨鏈夐珮鍒嗚鲸鐜囩殑source
     const sortedSources = availableSources.sort((a, b) => {
       const aResolution = a.resolution || '';
       const bResolution = b.resolution || '';
       
-      // 优先级: 1080p > 720p > 其他 > 无分辨率
+      // 浼樺厛绾? 1080p > 720p > 鍏朵粬 > 鏃犲垎杈ㄧ巼
       const resolutionPriority = (res: string) => {
         if (res.includes('1080')) return 4;
         if (res.includes('720')) return 3;
@@ -407,3 +407,4 @@ export const sourcesSelector = (state: DetailState) => state.sources;
 export default useDetailStore;
 export const episodesSelectorBySource = (source: string) => (state: DetailState) =>
   state.searchResults.find((r) => r.source === source)?.episodes || [];
+

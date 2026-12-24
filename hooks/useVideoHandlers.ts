@@ -1,10 +1,10 @@
-import { useCallback, RefObject, useMemo } from 'react';
-import { Video, ResizeMode } from 'expo-av';
+﻿import {useCallback, RefObject, useMemo} from 'react';
+import Video from 'react-native-video';
 import Toast from 'react-native-toast-message';
 import usePlayerStore from '@/stores/playerStore';
 
 interface UseVideoHandlersProps {
-  videoRef: RefObject<Video>;
+  videoRef: RefObject<any>;
   currentEpisode: { url: string; title: string } | undefined;
   initialPosition: number;
   introEndTime?: number;
@@ -24,108 +24,66 @@ export const useVideoHandlers = ({
   deviceType,
   detail,
 }: UseVideoHandlersProps) => {
-  
-  const onLoad = useCallback(async () => {
-    console.info(`[PERF] Video onLoad - video ready to play`);
-    
-    try {
-      // 1. 先设置位置（如果需要）
-      const jumpPosition = initialPosition || introEndTime || 0;
-      if (jumpPosition > 0) {
-        console.info(`[PERF] Setting initial position to ${jumpPosition}ms`);
-        await videoRef.current?.setPositionAsync(jumpPosition);
-      }
-      
-      // 2. 显式调用播放以确保自动播放
-      console.info(`[AUTOPLAY] Attempting to start playback after onLoad`);
-      await videoRef.current?.playAsync();
-      console.info(`[AUTOPLAY] Auto-play successful after onLoad`);
-      
-      usePlayerStore.setState({ isLoading: false });
-      console.info(`[PERF] Video loading complete - isLoading set to false`);
-    } catch (error) {
-      console.warn(`[AUTOPLAY] Failed to auto-play after onLoad:`, error);
-      // 即使自动播放失败，也要设置加载完成状态
-      usePlayerStore.setState({ isLoading: false });
-      // 不显示错误提示，因为自动播放失败是常见且预期的情况
+  const onLoad = useCallback((meta: any) => {
+    const duration = (meta?.duration || 0) * 1000;
+    const jumpPosition = (initialPosition || introEndTime || 0);
+    if (jumpPosition > 0 && videoRef.current?.seek) {
+      videoRef.current.seek(jumpPosition / 1000);
     }
-  }, [videoRef, initialPosition, introEndTime]);
+    usePlayerStore.setState({ isLoading: false });
+    handlePlaybackStatusUpdate({ isLoaded: true, isPlaying: true, positionMillis: jumpPosition, durationMillis: duration });
+  }, [videoRef, initialPosition, introEndTime, handlePlaybackStatusUpdate]);
 
   const onLoadStart = useCallback(() => {
     if (!currentEpisode?.url) return;
-    
-    console.info(`[PERF] Video onLoadStart - starting to load video: ${currentEpisode.url.substring(0, 100)}...`);
     usePlayerStore.setState({ isLoading: true });
   }, [currentEpisode?.url]);
 
   const onError = useCallback((error: any) => {
     if (!currentEpisode?.url) return;
-    
-    console.error(`[ERROR] Video playback error:`, error);
-    
-    // 检测SSL证书错误和其他网络错误
-    const errorString = (error as any)?.error?.toString() || error?.toString() || '';
-    const isSSLError = errorString.includes('SSLHandshakeException') || 
-                      errorString.includes('CertPathValidatorException') ||
-                      errorString.includes('Trust anchor for certification path not found');
-    const isNetworkError = errorString.includes('HttpDataSourceException') ||
-                         errorString.includes('IOException') ||
-                         errorString.includes('SocketTimeoutException');
-    
+    const errorString = error?.error?.errorString || error?.error?.toString?.() || JSON.stringify(error || {});
+    const isSSLError = errorString.includes('SSL') || errorString.includes('CertPath') || errorString.includes('Trust anchor');
+    const isNetworkError = errorString.includes('HttpDataSource') || errorString.includes('IOException') || errorString.includes('timeout') || errorString.includes('ECONN');
     if (isSSLError) {
-      console.error(`[SSL_ERROR] SSL certificate validation failed for URL: ${currentEpisode.url}`);
-      Toast.show({ 
-        type: "error", 
-        text1: "SSL证书错误，正在尝试其他播放源...",
-        text2: "请稍候"
-      });
+      Toast.show({ type: 'error', text1: 'SSL证书错误，正在尝试其他播放源...' });
       usePlayerStore.getState().handleVideoError('ssl', currentEpisode.url);
     } else if (isNetworkError) {
-      console.error(`[NETWORK_ERROR] Network connection failed for URL: ${currentEpisode.url}`);
-      Toast.show({ 
-        type: "error", 
-        text1: "网络连接失败，正在尝试其他播放源...",
-        text2: "请稍候"
-      });
+      Toast.show({ type: 'error', text1: '网络连接失败，正在尝试其他播放源...' });
       usePlayerStore.getState().handleVideoError('network', currentEpisode.url);
     } else {
-      console.error(`[VIDEO_ERROR] Other video error for URL: ${currentEpisode.url}`);
-      Toast.show({ 
-        type: "error", 
-        text1: "视频播放失败，正在尝试其他播放源...",
-        text2: "请稍候"
-      });
+      Toast.show({ type: 'error', text1: '视频播放失败，正在尝试其他播放源...' });
       usePlayerStore.getState().handleVideoError('other', currentEpisode.url);
     }
   }, [currentEpisode?.url]);
 
-  // 优化的Video组件props
+  const onProgress = useCallback((p: any) => {
+    const positionMillis = (p.currentTime || 0) * 1000;
+    const durationMillis = (p.seekableDuration || 0) * 1000;
+    const prev = usePlayerStore.getState().status;
+    const isPlaying = prev?.isLoaded ? (prev.isPlaying !== false) : true;
+    handlePlaybackStatusUpdate({ isLoaded: true, isPlaying, isBuffering: false, positionMillis, durationMillis, didJustFinish: false });
+  }, [handlePlaybackStatusUpdate]);
+
+  const onEnd = useCallback(() => {
+    const prev = usePlayerStore.getState().status;
+    handlePlaybackStatusUpdate({ isLoaded: true, isPlaying: false, didJustFinish: true, positionMillis: prev?.durationMillis || 0, durationMillis: prev?.durationMillis || 0 });
+  }, [handlePlaybackStatusUpdate]);
+
   const videoProps = useMemo(() => ({
     source: { uri: currentEpisode?.url || '' },
-    posterSource: { uri: detail?.poster ?? "" },
-    resizeMode: ResizeMode.CONTAIN,
+    poster: detail?.poster ?? undefined,
+    resizeMode: 'contain' as const,
     rate: playbackRate,
-    onPlaybackStatusUpdate: handlePlaybackStatusUpdate,
     onLoad,
     onLoadStart,
     onError,
-    useNativeControls: deviceType !== 'tv',
-    shouldPlay: true,
-  }), [
-    currentEpisode?.url,
-    detail?.poster,
-    playbackRate,
-    handlePlaybackStatusUpdate,
-    onLoad,
-    onLoadStart,
-    onError,
-    deviceType,
-  ]);
+    onProgress,
+    onEnd,
+    controls: deviceType !== 'tv',
+    paused: false,
+    ignoreSilentSwitch: 'ignore' as const,
+    progressUpdateInterval: 1000,
+  }), [currentEpisode?.url, detail?.poster, playbackRate, onLoad, onLoadStart, onError, onProgress, onEnd, deviceType]);
 
-  return {
-    onLoad,
-    onLoadStart,
-    onError,
-    videoProps,
-  };
+  return { onLoad, onLoadStart, onError, onProgress, videoProps };
 };

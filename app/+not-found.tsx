@@ -1,33 +1,16 @@
-import { Link, Stack } from "expo-router";
-import { StyleSheet } from "react-native";
-
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
-import React from "react";
+﻿import React from 'react';
+import {View, Text, StyleSheet} from 'react-native';
 
 export default function NotFoundScreen() {
   return (
-    <>
-      <Stack.Screen options={{ title: "Oops!" }} />
-      <ThemedView style={styles.container}>
-        <ThemedText type="title">This screen doesn't exist.</ThemedText>
-        <Link href="/" style={styles.link}>
-          <ThemedText type="link">Go to home screen!</ThemedText>
-        </Link>
-      </ThemedView>
-    </>
+    <View style={styles.container}>
+      <Text style={styles.title}>页面不存在</Text>
+      <Text style={styles.link}>返回首页</Text>
+    </View>
   );
 }
-
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 20,
-  },
-  link: {
-    marginTop: 15,
-    paddingVertical: 15,
-  },
+  container:{flex:1,alignItems:'center',justifyContent:'center',padding:20,backgroundColor:'#000'},
+  title:{fontSize:20,fontWeight:'bold',color:'#fff'},
+  link:{marginTop:15,paddingVertical:15,color:'#4da3ff'},
 });

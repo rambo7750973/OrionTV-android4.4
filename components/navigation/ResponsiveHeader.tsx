@@ -1,6 +1,6 @@
-import React from 'react';
+﻿import React from 'react';
 import { View, StyleSheet, TouchableOpacity, StatusBar, Platform } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/hooks/useCompatRouter';
 import { ArrowLeft } from 'lucide-react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
@@ -24,7 +24,7 @@ const ResponsiveHeader: React.FC<ResponsiveHeaderProps> = ({
   const { deviceType, spacing } = useResponsiveLayout();
   const insets = useSafeAreaInsets();
   
-  // TV端不显示Header，使用现有的页面内导航
+  // TV绔笉鏄剧ずHeader锛屼娇鐢ㄧ幇鏈夌殑椤甸潰鍐呭鑸?
   if (deviceType === 'tv') {
     return null;
   }
@@ -44,7 +44,7 @@ const ResponsiveHeader: React.FC<ResponsiveHeaderProps> = ({
       {Platform.OS === 'android' && <StatusBar backgroundColor="#1c1c1e" barStyle="light-content" />}
       <View style={dynamicStyles.container}>
         <View style={dynamicStyles.content}>
-          {/* 左侧区域 */}
+          {/* 宸︿晶鍖哄煙 */}
           <View style={dynamicStyles.leftSection}>
             {showBackButton && (
               <TouchableOpacity
@@ -57,7 +57,7 @@ const ResponsiveHeader: React.FC<ResponsiveHeaderProps> = ({
             )}
           </View>
 
-          {/* 中间标题区域 */}
+          {/* 涓棿鏍囬鍖哄煙 */}
           <View style={dynamicStyles.centerSection}>
             {title && (
               <ThemedText style={dynamicStyles.title} numberOfLines={1}>
@@ -66,7 +66,7 @@ const ResponsiveHeader: React.FC<ResponsiveHeaderProps> = ({
             )}
           </View>
 
-          {/* 右侧区域 */}
+          {/* 鍙充晶鍖哄煙 */}
           <View style={dynamicStyles.rightSection}>
             {rightComponent}
           </View>

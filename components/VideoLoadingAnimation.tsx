@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from "react";
+﻿import React, { useEffect, useRef } from "react";
 import { View, StyleSheet, Animated, Easing } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import LinearGradient from 'react-native-linear-gradient';
 
 interface VideoLoadingAnimationProps {
   showProgressBar?: boolean;
@@ -218,7 +218,7 @@ const VideoLoadingAnimation: React.FC<VideoLoadingAnimationProps> = ({ showProgr
           </View>
         )}
 
-        <Animated.Text style={[styles.loadingText, animatedStyles.textFade]}>正在加载视频</Animated.Text>
+        <Animated.Text style={[styles.loadingText, animatedStyles.textFade]}>姝ｅ湪鍔犺浇瑙嗛</Animated.Text>
       </View>
     </View>
   );
@@ -332,3 +332,4 @@ const styles = StyleSheet.create({
 });
 
 export default VideoLoadingAnimation;
+
