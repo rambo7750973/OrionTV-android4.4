@@ -51,6 +51,9 @@
                             "@react-native-community/cli":  "^4.14.0",
                             "@react-native-community/cli-platform-android":  "^4.13.0"
                         },
+    "resolutions":  {
+                        "encoding":  "0.1.13"
+                    },
     "jest":  {
                  "preset":  "react-native"
              }
