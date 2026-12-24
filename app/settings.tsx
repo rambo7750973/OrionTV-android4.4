@@ -232,9 +232,9 @@ export default function SettingsScreen() {
   const dynamicStyles = createResponsiveStyles(deviceType, spacing, insets);
 
   const renderSettingsContent = () => (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1 }}>
-
-      <ThemedView style={[commonStyles.container, dynamicStyles.container]}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1 }}>
+        <ThemedView style={[commonStyles.container, dynamicStyles.container]}>
         {deviceType === "tv" && (
           <View style={dynamicStyles.header}>
             <ThemedText style={dynamicStyles.title}>璁剧疆</ThemedText>
@@ -338,6 +338,7 @@ const createResponsiveStyles = (deviceType: string, spacing: number, insets: any
     },
   });
 };
+
 
 
 
