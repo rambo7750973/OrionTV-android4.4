@@ -19,7 +19,7 @@
     <uses-sdk
         android:minSdkVersion="19"
         android:targetSdkVersion="28"
-        tools:overrideLibrary="com.facebook.react,com.facebook.react.common,com.facebook.react.turbomodule.core,com.facebook.hermes,com.facebook.soloader,com.facebook.debug,com.facebook.yoga,com.facebook.fbjni,com.swmansion.reanimated,com.swmansion.gesturehandler,com.swmansion.rnscreens,com.th3rdwave.safeareacontext,org.reactnative.maskedview,com.reactnativecommunity.asyncstorage,com.reactnativecommunity.netinfo,com.oblador.vectoricons,com.horcrux.svg,com.reactnativecommunity.cookies,com.asterinet.react.tcpsocket,com.RNFetchBlob,com.vinzscam.reactnativefileviewer,com.brentvatne.react,com.reactnativecommunity.slider,androidx.multidex" />
+        tools:overrideLibrary="com.facebook.react,com.facebook.react.common,com.facebook.react.turbomodule.core,com.facebook.hermes,com.facebook.soloader,com.facebook.debug,com.facebook.yoga,com.facebook.fbjni,com.swmansion.reanimated,com.swmansion.gesturehandler,com.swmansion.rnscreens,com.th3rdwave.safeareacontext,org.reactnative.maskedview,com.reactnativecommunity.asyncstorage,com.reactnativecommunity.netinfo,com.oblador.vectoricons,com.horcrux.svg,com.reactnativecommunity.cookies,com.asterinet.react.tcpsocket,com.RNFetchBlob,com.vinzscam.reactnativefileviewer,com.brentvatne.react,com.reactnativecommunity.slider,androidx.multidex,com.yqritc.scalablevideoview" />
 
     <application
         android:name=".MainApplication"
