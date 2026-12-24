@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Metro configuration for React Native 0.63 / tvOS
  */
 module.exports = {

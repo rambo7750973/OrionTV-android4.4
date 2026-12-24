@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useImperativeHandle, forwardRef } from "react";
+import React, { useState, useRef, useImperativeHandle, forwardRef } from "react";
 import { View, TextInput, StyleSheet, Animated, Platform } from "react-native";
 import { useTVEventHandlerCompat as useTVEventHandler } from '@/hooks/useTVEventHandlerCompat';
 import { ThemedText } from "@/components/ThemedText";

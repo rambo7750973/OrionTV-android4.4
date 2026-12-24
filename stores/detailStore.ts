@@ -1,4 +1,4 @@
-﻿import create from 'zustand';
+import create from 'zustand';
 import { SearchResult, api } from "@/services/api";
 import { getResolutionFromM3U8 } from "@/services/m3u8";
 import { useSettingsStore } from "@/stores/settingsStore";

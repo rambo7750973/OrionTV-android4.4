@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, Text, Platform } from 'react-native';
 import { useRouter, usePathname } from '@/hooks/useCompatRouter';
 import { Home, Search, Heart, Settings, Tv } from 'lucide-react-native';

@@ -1,4 +1,4 @@
-﻿package com.oriontv;
+package com.oriontv;
 
 import android.content.Context;
 import com.facebook.react.ReactInstanceManager;

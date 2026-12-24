@@ -1,4 +1,4 @@
-﻿export const documentDirectory = null;
+export const documentDirectory = null;
 export const readDirectoryAsync = async () => [];
 export const deleteAsync = async () => {};
 export const createDownloadResumable = () => ({ downloadAsync: async () => ({ uri: null }) });

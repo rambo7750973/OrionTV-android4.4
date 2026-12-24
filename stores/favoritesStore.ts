@@ -1,4 +1,4 @@
-﻿import create from 'zustand';
+import create from 'zustand';
 import { Favorite, FavoriteManager } from "@/services/storage";
 
 interface FavoritesState {

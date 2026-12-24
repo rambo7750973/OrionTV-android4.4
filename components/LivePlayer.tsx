@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import { View, StyleSheet, Text, ActivityIndicator } from "react-native";
 import Video from "react-native-video";
 

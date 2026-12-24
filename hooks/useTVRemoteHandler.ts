@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import { TVEventHandler, Platform } from "react-native";
 import usePlayerStore from "@/stores/playerStore";
 

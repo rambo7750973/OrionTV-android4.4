@@ -1,4 +1,4 @@
-﻿// UpdateService.ts
+// UpdateService.ts
 import * as FileSystem from '@/services/fileSystemCompat';
 import * as IntentLauncher from '@/services/intentLauncherCompat';
 // import * as Device from 'expo-device';

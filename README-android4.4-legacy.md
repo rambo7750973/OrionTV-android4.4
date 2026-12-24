@@ -1,4 +1,4 @@
-﻿# Legacy Android 4.4 (API 19) branch
+# Legacy Android 4.4 (API 19) branch
 
 This branch is a **work-in-progress refactor** to make OrionTV installable on Android 4.4 TV boxes.
 

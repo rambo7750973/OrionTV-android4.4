@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback, useRef, forwardRef } from "react";
+import React, { useState, useEffect, useCallback, useRef, forwardRef } from "react";
 import { View, Text, Image, StyleSheet, TouchableOpacity, Alert, Animated } from "react-native";
 import { useRouter } from '@/hooks/useCompatRouter';
 import { Star, Play } from "lucide-react-native";

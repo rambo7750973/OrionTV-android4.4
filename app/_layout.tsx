@@ -1,4 +1,4 @@
-﻿import React, {useEffect} from "react";
+import React, {useEffect} from "react";
 import {Platform, View, StyleSheet} from "react-native";
 import Toast from "react-native-toast-message";
 import {SafeAreaProvider} from "react-native-safe-area-context";

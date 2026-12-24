@@ -1,4 +1,4 @@
-﻿import {useEffect} from 'react';
+import {useEffect} from 'react';
 import {TVEventHandler} from 'react-native';
 
 export function useTVEventHandlerCompat(handler: (evt: any) => void) {

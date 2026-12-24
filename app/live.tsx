@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { View, FlatList, StyleSheet, ActivityIndicator, Modal, Text } from "react-native";
 import { useTVEventHandlerCompat as useTVEventHandler, HWEvent } from '@/hooks/useTVEventHandlerCompat';
 import LivePlayer from "@/components/LivePlayer";

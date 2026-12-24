@@ -1,4 +1,4 @@
-﻿name: Build Android APK (Legacy Android 4.4)
+name: Build Android APK (Legacy Android 4.4)
 
 on:
   workflow_dispatch:

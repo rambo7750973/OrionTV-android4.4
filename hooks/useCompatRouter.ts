@@ -1,4 +1,4 @@
-﻿import {useNavigation, useRoute, useFocusEffect as useFocusEffectNav} from '@react-navigation/native';
+import {useNavigation, useRoute, useFocusEffect as useFocusEffectNav} from '@react-navigation/native';
 export const useRouter = () => {
   const nav = useNavigation();
   return {

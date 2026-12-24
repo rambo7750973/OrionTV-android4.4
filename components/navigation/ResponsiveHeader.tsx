@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { View, StyleSheet, TouchableOpacity, StatusBar, Platform } from 'react-native';
 import { useRouter } from '@/hooks/useCompatRouter';
 import { ArrowLeft } from 'lucide-react-native';

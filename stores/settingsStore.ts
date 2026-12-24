@@ -1,4 +1,4 @@
-﻿import create from 'zustand';
+import create from 'zustand';
 import { SettingsManager } from "@/services/storage";
 import { api, ServerConfig } from "@/services/api";
 import { storageConfig } from "@/services/storageConfig";

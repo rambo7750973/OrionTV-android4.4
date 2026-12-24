@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { View, StyleSheet, Alert, Platform, ScrollView, KeyboardAvoidingView } from "react-native";
 import { TVEventHandler } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Android 4.4 (API 19) patch for OrionTV legacy build (RN 0.63 / tvOS fork).
  * Run after native android project exists. Safe to run multiple times.
  */

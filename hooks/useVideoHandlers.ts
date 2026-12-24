@@ -1,4 +1,4 @@
-﻿import {useCallback, RefObject, useMemo} from 'react';
+import {useCallback, RefObject, useMemo} from 'react';
 import Video from 'react-native-video';
 import Toast from 'react-native-toast-message';
 import usePlayerStore from '@/stores/playerStore';

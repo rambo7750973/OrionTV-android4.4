@@ -1,4 +1,4 @@
-﻿import React, { useCallback } from "react";
+import React, { useCallback } from "react";
 import { View, Switch, StyleSheet, Pressable, Animated, Platform, TouchableOpacity } from "react-native";
 import { useTVEventHandlerCompat as useTVEventHandler } from '@/hooks/useTVEventHandlerCompat';
 import { ThemedText } from "@/components/ThemedText";
