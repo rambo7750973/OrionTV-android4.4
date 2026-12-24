@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect, useRef } from "react";
 import { View, StyleSheet, Alert, Platform, ScrollView, KeyboardAvoidingView } from "react-native";
-import { useTVEventHandler } from "react-native";
+import { TVEventHandler } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -205,30 +205,7 @@ export default function SettingsScreen() {
   ] as const; // 鎶婃瘡涓璞￠兘褰撲綔瀛楅潰閲忎繚鐣?
   /** 杩欓噷寰楀埌鐨?sections 宸茬粡鏄?SectionItem[]锛堟病鏈?false锛?*/
   const sections: SectionItem[] = rawSections.filter(isSectionItem);
-
-
-  // TV閬ユ帶鍣ㄤ簨浠跺鐞?- 浠呭湪TV璁惧涓婂惎鐢?
-  const handleTVEvent = React.useCallback(
-    (event: any) => {
-      if (deviceType !== "tv") return;
-
-      if (event.eventType === "down") {
-        const nextIndex = Math.min(currentFocusIndex + 1, sections.length);
-        setCurrentFocusIndex(nextIndex);
-        if (nextIndex === sections.length) {
-          saveButtonRef.current?.focus();
-        }
-      } else if (event.eventType === "up") {
-        const prevIndex = Math.max(currentFocusIndex - 1, 0);
-        setCurrentFocusIndex(prevIndex);
-      }
-    },
-    [currentFocusIndex, sections.length, deviceType]
-  );
-
-  useTVEventHandler(deviceType === "tv" ? handleTVEvent : () => { });
-
-  // 鍔ㄦ€佹牱寮?
+// 鍔ㄦ€佹牱寮?
   const dynamicStyles = createResponsiveStyles(deviceType, spacing, insets);
 
   const renderSettingsContent = () => (
@@ -338,6 +315,10 @@ const createResponsiveStyles = (deviceType: string, spacing: number, insets: any
     },
   });
 };
+
+
+
+
 
 
 
