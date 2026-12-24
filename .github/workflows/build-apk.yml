@@ -30,16 +30,13 @@ jobs:
         id: package-version
         run: node -p "'version=' + require('./package.json').version" >> "$GITHUB_OUTPUT"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        env:
-          SKIP_JDK_VERSION_CHECK: "true"
-
       - name: Install Android SDK components
         env:
           SKIP_JDK_VERSION_CHECK: "true"
         run: |
-          sdkmanager "platform-tools" "platforms;android-29" "build-tools;29.0.3" "ndk;21.4.7075529"
+          SDKMANAGER=$(command -v sdkmanager || ls /usr/local/lib/android/sdk/cmdline-tools/*/bin/sdkmanager | head -n 1)
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-29" "build-tools;29.0.3" "ndk;21.4.7075529"
 
       - name: Setup JDK 8 for Gradle 6.5 / AGP 4.1
         uses: actions/setup-java@v3
