@@ -1,6 +1,6 @@
-import React, { useState, useCallback } from "react";
+﻿import React, { useState, useCallback } from "react";
 import { StyleSheet, Switch, FlatList, Pressable, Animated } from "react-native";
-import { useTVEventHandler } from "react-native";
+import { useTVEventHandlerCompat as useTVEventHandler } from '@/hooks/useTVEventHandlerCompat';
 import { ThemedText } from "@/components/ThemedText";
 import { SettingsSection } from "./SettingsSection";
 import { useSettingsStore } from "@/stores/settingsStore";
@@ -38,7 +38,7 @@ export const VideoSourceSection: React.FC<VideoSourceSectionProps> = ({ onChange
     onBlur?.();
   };
 
-  // TV遥控器事件处理
+  // TV閬ユ帶鍣ㄤ簨浠跺鐞?
   const handleTVEvent = useCallback(
     (event: any) => {
       if (event.eventType === "select") {
@@ -72,7 +72,7 @@ export const VideoSourceSection: React.FC<VideoSourceSectionProps> = ({ onChange
           <ThemedText style={styles.resourceName}>{item.source_name}</ThemedText>
           <Switch
             value={isEnabled}
-            onValueChange={() => {}} // 禁用Switch的直接交互
+            onValueChange={() => {}} // 绂佺敤Switch鐨勭洿鎺ヤ氦浜?
             trackColor={{ false: "#767577", true: "#007AFF" }}
             thumbColor={isEnabled ? "#ffffff" : "#f4f3f4"}
             pointerEvents="none"
@@ -84,7 +84,7 @@ export const VideoSourceSection: React.FC<VideoSourceSectionProps> = ({ onChange
 
   return (
     <SettingsSection focusable onFocus={handleSectionFocus} onBlur={handleSectionBlur}>
-      <ThemedText style={styles.sectionTitle}>播放源配置</ThemedText>
+      <ThemedText style={styles.sectionTitle}>鎾斁婧愰厤缃?/ThemedText>
 
       {resources.length > 0 && (
         <FlatList
@@ -148,3 +148,4 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
 });
+

@@ -1,6 +1,6 @@
-import React, { useState, useRef, useImperativeHandle, forwardRef } from "react";
+﻿import React, { useState, useRef, useImperativeHandle, forwardRef } from "react";
 import { View, TextInput, StyleSheet, Animated, Platform } from "react-native";
-import { useTVEventHandler } from "react-native";
+import { useTVEventHandlerCompat as useTVEventHandler } from '@/hooks/useTVEventHandlerCompat';
 import { ThemedText } from "@/components/ThemedText";
 import { SettingsSection } from "./SettingsSection";
 import { useSettingsStore } from "@/stores/settingsStore";
@@ -73,7 +73,7 @@ export const LiveStreamSection = forwardRef<LiveStreamSectionRef, LiveStreamSect
           start: 0,
           end: 0,
         });
-        // 当用户手动移动光标或选中文本时，同步到 state（可选）
+        // 褰撶敤鎴锋墜鍔ㄧЩ鍔ㄥ厜鏍囨垨閫変腑鏂囨湰鏃讹紝鍚屾鍒?state锛堝彲閫夛級
         const onSelectionChange = ({
           nativeEvent: { selection },
         }: any) => {
@@ -86,9 +86,9 @@ export const LiveStreamSection = forwardRef<LiveStreamSectionRef, LiveStreamSect
       >
         <View style={styles.inputContainer}>
           <View style={styles.titleContainer}>
-            <ThemedText style={styles.sectionTitle}>直播源地址</ThemedText>
+            <ThemedText style={styles.sectionTitle}>鐩存挱婧愬湴鍧€</ThemedText>
             {remoteInputEnabled && serverUrl && (
-              <ThemedText style={styles.subtitle}>用手机访问 {serverUrl}，可远程输入</ThemedText>
+              <ThemedText style={styles.subtitle}>鐢ㄦ墜鏈鸿闂?{serverUrl}锛屽彲杩滅▼杈撳叆</ThemedText>
             )}
           </View>
           <Animated.View style={inputAnimationStyle}>
@@ -97,24 +97,24 @@ export const LiveStreamSection = forwardRef<LiveStreamSectionRef, LiveStreamSect
               style={[styles.input, isInputFocused && styles.inputFocused]}
               value={m3uUrl}
               onChangeText={handleUrlChange}
-              placeholder="输入 M3U 直播源地址"
+              placeholder="杈撳叆 M3U 鐩存挱婧愬湴鍧€"
               placeholderTextColor="#888"
               autoCapitalize="none"
               autoCorrect={false}
               onFocus={() => {
                 setIsInputFocused(true);
-                // 将光标移动到文本末尾
+                // 灏嗗厜鏍囩Щ鍔ㄥ埌鏂囨湰鏈熬
                 const end = m3uUrl.length;
                 setSelection({ start: end, end: end });
-                // 有时需要延迟一下，让系统先完成 focus 再设置 selection
-                //（在 Android 上更可靠）
+                // 鏈夋椂闇€瑕佸欢杩熶竴涓嬶紝璁╃郴缁熷厛瀹屾垚 focus 鍐嶈缃?selection
+                //锛堝湪 Android 涓婃洿鍙潬锛?
                 setTimeout(() => {
-                  // 对于受控的 selection 已经生效，这里仅作保险
+                  // 瀵逛簬鍙楁帶鐨?selection 宸茬粡鐢熸晥锛岃繖閲屼粎浣滀繚闄?
                   inputRef.current?.setNativeProps({ selection: { start: end, end: end } });
                 }, 0);
               }}
               selection={selection}
-              onSelectionChange={onSelectionChange} // 可选
+              onSelectionChange={onSelectionChange} // 鍙€?
 
               onBlur={() => setIsInputFocused(false)}
             // onPress={handlePress}
@@ -166,3 +166,4 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
 });
+
