@@ -1,4 +1,4 @@
-import {create} from "zustand";
+import create from "zustand";
 import Toast from "react-native-toast-message";
 import {RefObject} from "react";
 import {PlayRecord, PlayRecordManager, PlayerSettingsManager} from "@/services/storage";
