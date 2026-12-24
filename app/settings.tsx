@@ -324,3 +324,4 @@ const createResponsiveStyles = (deviceType: string, spacing: number, insets: any
 
 
 
+
