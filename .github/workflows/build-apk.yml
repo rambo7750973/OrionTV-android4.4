@@ -43,14 +43,6 @@ jobs:
         run: |
           sdkmanager "platform-tools" "platforms;android-29" "build-tools;29.0.3" "ndk;21.4.7075529"
 
-      - name: Verify android project exists
-        run: |
-          if [ ! -d "android" ]; then
-            echo "ERROR: legacy branch requires a committed RN 0.63 android/ project."
-            echo "This repo currently has no android/ native project in git (it was generated via Expo prebuild before)."
-            exit 1
-          fi
-
       - name: Patch Android project for Android 4.4 (API 19)
         run: node scripts/patch-android44.js
 

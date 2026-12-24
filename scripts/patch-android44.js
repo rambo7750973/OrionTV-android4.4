@@ -76,8 +76,8 @@ if (fs.existsSync(appBuildGradle)) {
     c = c.replace('defaultConfig {', "defaultConfig {\n        multiDexEnabled true");
     changed = true;
   }
-  if (!c.includes('com.android.support:multidex') && !c.includes('androidx.multidex:multidex')) {
-    c = c.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'com.android.support:multidex:1.0.3'");
+  if (!c.includes('androidx.multidex:multidex') && !c.includes('com.android.support:multidex')) {
+    c = c.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'androidx.multidex:multidex:2.0.1'");
     changed = true;
   }
   if (!c.includes('vectorDrawables.useSupportLibrary')) {
@@ -91,16 +91,16 @@ if (fs.existsSync(appBuildGradle)) {
 }
 
 patchFile(gradleProps, [
-  { from: /android\.enableJetifier\s*=\s*\S+/g, to: 'android.enableJetifier=false' },
-  { from: /android\.useAndroidX\s*=\s*\S+/g, to: 'android.useAndroidX=false' },
+  { from: /android\.enableJetifier\s*=\s*\S+/g, to: 'android.enableJetifier=true' },
+  { from: /android\.useAndroidX\s*=\s*\S+/g, to: 'android.useAndroidX=true' },
 ]);
 
 if (fs.existsSync(gradleProps)) {
   let c = fs.readFileSync(gradleProps, 'utf8');
-  const ensure = (line) => { if (!c.includes(line.split('=')[0] + '=')) c += '\n' + line; };
+  const ensure = (line) => { const k=line.split('=')[0]+'='; if (!c.includes(k)) c += '\n' + line; };
   ensure('org.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8');
-  ensure('android.useAndroidX=false');
-  ensure('android.enableJetifier=false');
+  ensure('android.useAndroidX=true');
+  ensure('android.enableJetifier=true');
   fs.writeFileSync(gradleProps, c, 'utf8');
   console.log('[patched] gradle.properties extras');
 }
@@ -115,7 +115,7 @@ if (fs.existsSync(manifest)) {
   if (!c.includes('tools:overrideLibrary')) {
     c = c.replace('<uses-feature android:name="android.software.leanback" android:required="false" />',
 `<uses-feature android:name="android.software.leanback" android:required="false" />
-    <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="28" tools:overrideLibrary="com.facebook.react,com.facebook.react.common,com.facebook.react.turbomodule.core,com.facebook.hermes,com.facebook.soloader,com.facebook.debug,com.facebook.yoga,com.facebook.fbjni,com.swmansion.reanimated,com.swmansion.gesturehandler,com.swmansion.rnscreens,com.th3rdwave.safeareacontext,org.reactnative.maskedview,com.reactnativecommunity.asyncstorage,com.reactnativecommunity.netinfo,com.oblador.vectoricons,com.horcrux.svg,com.reactnativecommunity.cookies,com.asterinet.react.tcpsocket,com.RNFetchBlob,com.vinzscam.reactnativefileviewer,com.brentvatne.react,com.reactnativecommunity.slider" />`);
+    <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="28" tools:overrideLibrary="com.facebook.react,com.facebook.react.common,com.facebook.react.turbomodule.core,com.facebook.hermes,com.facebook.soloader,com.facebook.debug,com.facebook.yoga,com.facebook.fbjni,com.swmansion.reanimated,com.swmansion.gesturehandler,com.swmansion.rnscreens,com.th3rdwave.safeareacontext,org.reactnative.maskedview,com.reactnativecommunity.asyncstorage,com.reactnativecommunity.netinfo,com.oblador.vectoricons,com.horcrux.svg,com.reactnativecommunity.cookies,com.asterinet.react.tcpsocket,com.RNFetchBlob,com.vinzscam.reactnativefileviewer,com.brentvatne.react,com.reactnativecommunity.slider,androidx.multidex" />`);
   }
   if (!c.includes('android:largeHeap="true"')) {
     c = c.replace('<application', '<application android:largeHeap="true"');
@@ -136,7 +136,10 @@ function walk(dir) {
 for (const f of walk(javaRoot)) {
   let c = fs.readFileSync(f, 'utf8'); const o = c;
   if (!c.includes('MultiDexApplication')) {
-    c = c.replace(/extends Application/g, 'extends android.support.multidex.MultiDexApplication');
+    c = c.replace(/extends Application/g, 'extends androidx.multidex.MultiDexApplication');
+  }
+  if (c.includes('extends android.support.multidex.MultiDexApplication')) {
+    c = c.replace(/extends android.support.multidex.MultiDexApplication/g, 'extends androidx.multidex.MultiDexApplication');
   }
   if (c !== o) { fs.writeFileSync(f, c, 'utf8'); console.log('[patched] ' + f); }
 }
