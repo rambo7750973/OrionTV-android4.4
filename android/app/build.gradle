@@ -12,7 +12,7 @@ apply from: "../../node_modules/react-native/react.gradle"
 
 def enableSeparateBuildPerCPUArchitecture = false
 def enableProguardInReleaseBuilds = true
-def jscFlavor = 'org.webkit:android-jsc:+'
+def jscFlavor = 'org.webkit:android-jsc:r245459'
 def enableHermes = project.ext.react.get("enableHermes", false)
 
 android {
